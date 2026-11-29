@@ -12,7 +12,7 @@ actionlint = "1.7.12"
 zizmor = "1.33.1"
 kingfisher = "v2.20.0"
 trivy = "0.76.2"
-rumdl = "v0.3.9"
+rumdl = "v0.3.10"
 
 [settings]
 lockfile = true
