@@ -12,10 +12,13 @@
 
   let {
     user,
+    standing,
     actions,
   }: {
     /** Shows the account details too when given the full view (own account, or an admin looking). */
     user: UserResponse;
+    /** Their place on the scoreboard; undefined when they aren't ranked. */
+    standing?: { rank: number; total: number; points: number; solves: number };
     /** Buttons in the card's header, e.g. edit. */
     actions?: Snippet;
   } = $props();
@@ -40,6 +43,14 @@
   </Card.Header>
   <Card.Content>
     <dl class="grid grid-cols-label-value gap-x-6 gap-y-2 text-sm">
+      <dt class="text-muted-foreground">{m.scoreboard_rank()}</dt>
+      <dd>{standing ? m.user_profile_rank({ rank: standing.rank, total: standing.total }) : m.user_profile_unranked()}</dd>
+      {#if standing}
+        <dt class="text-muted-foreground">{m.scoreboard_points()}</dt>
+        <dd>{standing.points}</dd>
+        <dt class="text-muted-foreground">{m.scoreboard_solves()}</dt>
+        <dd>{standing.solves}</dd>
+      {/if}
       <dt class="text-muted-foreground">{m.users_column_country()}</dt>
       <dd><CountryFlag code={user.country} /></dd>
       <dt class="text-muted-foreground">{m.users_column_website()}</dt>

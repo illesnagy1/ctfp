@@ -33,6 +33,8 @@
   "users_action_ban": "Kitiltás",
   "users_action_unban": "Kitiltás feloldása",
   "user_profile_joined": "Csatlakozott: {date}",
+  "user_profile_rank": "{rank}. / {total}",
+  "user_profile_unranked": "Nincs rangsorolva",
   "user_profile_verified": "Megerősítve",
   "user_profile_two_factor": "Kétlépcsős azonosítás",
   "user_profile_yes": "Igen",

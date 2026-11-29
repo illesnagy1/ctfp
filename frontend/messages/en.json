@@ -33,6 +33,8 @@
   "users_action_ban": "Ban",
   "users_action_unban": "Unban",
   "user_profile_joined": "Joined {date}",
+  "user_profile_rank": "#{rank} of {total}",
+  "user_profile_unranked": "Not ranked",
   "user_profile_verified": "Verified",
   "user_profile_two_factor": "Two-factor",
   "user_profile_yes": "Yes",

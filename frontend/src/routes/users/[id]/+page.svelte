@@ -23,7 +23,7 @@
 {/snippet}
 
 <div class="mx-auto max-w-2xl px-4 py-12">
-  <UserProfile user={data.profile} actions={data.editForm ? edit : undefined} />
+  <UserProfile user={data.profile} standing={data.standing} actions={data.editForm ? edit : undefined} />
   {#if data.self && data.deleteForm}
     <div class="mt-6 flex flex-col gap-6">
       <!-- A file download, not a page: the endpoint answers with an attachment. -->

@@ -4,16 +4,11 @@
   import CountryFlag from '#lib/components/country-flag.svelte';
   import * as Table from '#lib/components/ui/table/index.js';
   import { m } from '#lib/paraglide/messages.js';
+  import { rankOf } from '#lib/scoreboard.js';
 
   let { data } = $props();
 
-  // Comes ranked: most points first, then whoever reached them first. Only exact ties share a rank (1, 2, 2, 4, …).
-  const ranked = $derived(
-    data.entries.map((entry, _, all) => {
-      const first = all.findIndex((e) => e.points === entry.points && e.lastSolveAt === entry.lastSolveAt);
-      return { entry, rank: first + 1 };
-    }),
-  );
+  const ranked = $derived(data.entries.map((entry, _, all) => ({ entry, rank: rankOf(all, entry) })));
 </script>
 
 <div class="mx-auto w-full max-w-4xl px-4 py-6">

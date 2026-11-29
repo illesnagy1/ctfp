@@ -12,11 +12,13 @@ import {
   patchMe,
   deleteMe,
   changePassword,
+  getScoreboard,
 } from '#lib/api/index.js';
 import { status } from '#lib/http.js';
 import { m } from '#lib/paraglide/messages.js';
 import { changePasswordSchema } from '#lib/schemas/auth.js';
 import { deleteAccountSchema, editUserData, editUserFormId, editUserSchema } from '#lib/schemas/user.js';
+import { rankOf } from '#lib/scoreboard.js';
 import { apiClient, call } from '#lib/server/api.js';
 import { apiFormError } from '#lib/server/form.js';
 import { problemMessage } from '#lib/server/problem.js';
@@ -76,6 +78,18 @@ export const load: PageServerLoad = async (event) => {
   if (submissions?.error) error(submissions.response.status, problemMessage(submissions.error));
   const deleteForm = self ? await superValidate(zod4(deleteAccountSchema), { id: 'delete-account' }) : undefined;
   const passwordForm = self ? await superValidate(zod4(changePasswordSchema), { id: 'change-password' }) : undefined;
+  // The scoreboard's ranking (frozen for non-admins, as there); undefined for accounts it doesn't rank (admins, hidden,
+  // banned). A failing scoreboard leaves the rest of the profile showing.
+  const scoreboard = await call(getScoreboard({ client }));
+  const entries = scoreboard.data ?? [];
+  const entry = entries.find((e) => e.userId === id);
+  const standing = entry && {
+    rank: rankOf(entries, entry),
+    total: entries.length,
+    points: entry.points,
+    solves: entry.solves,
+  };
+
   // Only your own: the store doesn't know who may see whose devices beyond that.
   const sessions = self ? await listSessions(user.id, event.cookies) : undefined;
   return {
@@ -87,6 +101,7 @@ export const load: PageServerLoad = async (event) => {
     self,
     submissions: submissions?.data,
     sessions,
+    standing,
   };
 };
 
