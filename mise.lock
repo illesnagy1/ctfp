@@ -62,76 +62,76 @@ checksum = "sha256:3c081c73865e7a3453a9d514cc2ba3d699880621bcf67bb17241ff5194cb1
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-windows-x64-baseline.zip"
 url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783865"
 
-[[tools.hadolint]]
-version = "2.15.1"
-backend = "aqua:hadolint/hadolint"
-specifiers = ["2.15.1"]
+[[tools."github:immanuwell/dockerfile-roast"]]
+version = "1.7.0"
+backend = "github:immanuwell/dockerfile-roast"
+specifiers = ["1.7.0"]
 
-[tools.hadolint."platforms.linux-arm64"]
-checksum = "sha256:f6198ef8090f404dbb771abfee086eb8c48ac177f30da7fd3510aca35b344b5d"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-arm64"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546507"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.linux-arm64"]
+checksum = "sha256:0800e80d11f668615fc87750f58809b56bedca83ec6d8a539daa56f42da64bc3"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-linux-arm64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932750"
 
-[tools.hadolint."platforms.linux-arm64-musl"]
-checksum = "sha256:f6198ef8090f404dbb771abfee086eb8c48ac177f30da7fd3510aca35b344b5d"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-arm64"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546507"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.linux-arm64-musl"]
+checksum = "sha256:0800e80d11f668615fc87750f58809b56bedca83ec6d8a539daa56f42da64bc3"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-linux-arm64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932750"
 
-[tools.hadolint."platforms.linux-x64"]
-checksum = "sha256:c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546506"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.linux-x64"]
+checksum = "sha256:cadb963a040ba2e68641af764f794e5d4fb3371bb9b92255fa5027060b08ea6e"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-linux-x86_64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932746"
 
-[tools.hadolint."platforms.linux-x64-baseline"]
-checksum = "sha256:c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546506"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.linux-x64-baseline"]
+checksum = "sha256:cadb963a040ba2e68641af764f794e5d4fb3371bb9b92255fa5027060b08ea6e"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-linux-x86_64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932746"
 
-[tools.hadolint."platforms.linux-x64-musl"]
-checksum = "sha256:c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546506"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.linux-x64-musl"]
+checksum = "sha256:cadb963a040ba2e68641af764f794e5d4fb3371bb9b92255fa5027060b08ea6e"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-linux-x86_64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932746"
 
-[tools.hadolint."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546506"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:cadb963a040ba2e68641af764f794e5d4fb3371bb9b92255fa5027060b08ea6e"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-linux-x86_64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932746"
 
-[tools.hadolint."platforms.macos-arm64"]
-checksum = "sha256:5c09f3213f8e40406abe048233d985eebef336d4a6a20021be47fadb6cf480a2"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-macos-arm64"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546505"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.macos-arm64"]
+checksum = "sha256:5e4fcb77fd1a7eadd56e1df460c51e9a842ae68abaa4c13b23f871ee968c8195"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-macos-arm64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932752"
 
-[tools.hadolint."platforms.macos-x64"]
-checksum = "sha256:ffe9bb18b23d5ed1eae50237aecdbb523d016e96da0bd4e7aa432040acfc3fde"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-macos-x86_64"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546509"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.macos-x64"]
+checksum = "sha256:f81ef8ba6c2f00d23d7200da4db229488b6d0747230c4b7ff3636bab5294da89"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-macos-x86_64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932751"
 
-[tools.hadolint."platforms.macos-x64-baseline"]
-checksum = "sha256:ffe9bb18b23d5ed1eae50237aecdbb523d016e96da0bd4e7aa432040acfc3fde"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-macos-x86_64"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546509"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.macos-x64-baseline"]
+checksum = "sha256:f81ef8ba6c2f00d23d7200da4db229488b6d0747230c4b7ff3636bab5294da89"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-macos-x86_64"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932751"
 
-[tools.hadolint."platforms.windows-x64"]
-checksum = "sha256:01d927294962b5387f9ead4f18679158452be4f17c765ad0bdffe5264b9c7b0a"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-windows-x86_64.exe"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546508"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.windows-x64"]
+checksum = "sha256:d4bf219ddc588e055fcaad10547a967d683fa7536b78cc96cc6e57ea75ff48c5"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-windows-x86_64.exe"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932749"
 
-[tools.hadolint."platforms.windows-x64-baseline"]
-checksum = "sha256:01d927294962b5387f9ead4f18679158452be4f17c765ad0bdffe5264b9c7b0a"
-url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-windows-x86_64.exe"
-url_api = "https://api.github.com/repos/hadolint/hadolint/releases/assets/496546508"
-provenance = "github-attestations"
+[tools."github:immanuwell/dockerfile-roast"."platforms.windows-x64-baseline"]
+checksum = "sha256:d4bf219ddc588e055fcaad10547a967d683fa7536b78cc96cc6e57ea75ff48c5"
+checksum_source = "mise-versions"
+url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.7.0/droast-windows-x86_64.exe"
+url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/539932749"
 
 [[tools.hk]]
 version = "2.14.0"
@@ -199,7 +199,7 @@ repository_ids = { repository = "922514152" }
 [[tools.java]]
 version = "temurin-25.0.5.1+2.0.LTS"
 backend = "core:java"
-specifiers = ["temurin-25"]
+specifiers = ["temurin-25.0.5.1+2.0.LTS"]
 
 [tools.java."platforms.linux-arm64"]
 checksum = "sha256:c37879e0d08eeb1baa69fcbb7758cd455b7b1c0ceab1e2a136ccb1713c530984"
@@ -522,73 +522,73 @@ url = "https://github.com/rvben/rumdl/releases/download/v0.3.9/rumdl-v0.3.9-x86_
 url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/806013345"
 provenance = "github-attestations"
 
-[[tools.tombi]]
-version = "1.11.3"
-backend = "aqua:tombi-toml/tombi"
-specifiers = ["1.11.3"]
+[[tools.shellcheck]]
+version = "0.11.0"
+backend = "aqua:koalaman/shellcheck"
+specifiers = ["0.11.0"]
 
-[tools.tombi."platforms.linux-arm64"]
-checksum = "sha256:083614471a69e15f147ba68c96fe1e3ea02e8efe38d6bcdb4606b5a37ab8758a"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626402"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.linux-arm64"]
+checksum = "sha256:12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056934"
 
-[tools.tombi."platforms.linux-arm64-musl"]
-checksum = "sha256:083614471a69e15f147ba68c96fe1e3ea02e8efe38d6bcdb4606b5a37ab8758a"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626402"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.linux-arm64-musl"]
+checksum = "sha256:12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056934"
 
-[tools.tombi."platforms.linux-x64"]
-checksum = "sha256:36672279d05f093455f01fa5a2799a8cc2162a9195cbbb23f0f8d1107d0de497"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626452"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.linux-x64"]
+checksum = "sha256:8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056942"
 
-[tools.tombi."platforms.linux-x64-baseline"]
-checksum = "sha256:36672279d05f093455f01fa5a2799a8cc2162a9195cbbb23f0f8d1107d0de497"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626452"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.linux-x64-baseline"]
+checksum = "sha256:8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056942"
 
-[tools.tombi."platforms.linux-x64-musl"]
-checksum = "sha256:36672279d05f093455f01fa5a2799a8cc2162a9195cbbb23f0f8d1107d0de497"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626452"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.linux-x64-musl"]
+checksum = "sha256:8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056942"
 
-[tools.tombi."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:36672279d05f093455f01fa5a2799a8cc2162a9195cbbb23f0f8d1107d0de497"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626452"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056942"
 
-[tools.tombi."platforms.macos-arm64"]
-checksum = "sha256:4e7daae9197910fe3717d241e5ca85cafd0f7f0ead988056fdd0b2cf2a447600"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626399"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.macos-arm64"]
+checksum = "sha256:56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056932"
 
-[tools.tombi."platforms.macos-x64"]
-checksum = "sha256:642900713c3cb04adf45264117649e5f4731395b62cbafee8a9a2824fa479684"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626407"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.macos-x64"]
+checksum = "sha256:3c89db4edcab7cf1c27bff178882e0f6f27f7afdf54e859fa041fca10febe4c6"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.x86_64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056930"
 
-[tools.tombi."platforms.macos-x64-baseline"]
-checksum = "sha256:642900713c3cb04adf45264117649e5f4731395b62cbafee8a9a2824fa479684"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626407"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.macos-x64-baseline"]
+checksum = "sha256:3c89db4edcab7cf1c27bff178882e0f6f27f7afdf54e859fa041fca10febe4c6"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.x86_64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056930"
 
-[tools.tombi."platforms.windows-x64"]
-checksum = "sha256:b6b2d9e6419216aaa0b8e74a5c81c48335cb193d6eb87f50a7d77468bce10073"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626450"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.windows-x64"]
+checksum = "sha256:8a4e35ab0b331c85d73567b12f2a444df187f483e5079ceffa6bda1faa2e740e"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.zip"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056944"
 
-[tools.tombi."platforms.windows-x64-baseline"]
-checksum = "sha256:b6b2d9e6419216aaa0b8e74a5c81c48335cb193d6eb87f50a7d77468bce10073"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.11.3/tombi-cli-1.11.3-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/755626450"
-provenance = "github-attestations"
+[tools.shellcheck."platforms.windows-x64-baseline"]
+checksum = "sha256:8a4e35ab0b331c85d73567b12f2a444df187f483e5079ceffa6bda1faa2e740e"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.zip"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056944"

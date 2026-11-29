@@ -13,10 +13,9 @@ local linters = new Mapping<String, Step | Group> {
 
   // config / infra
   ["mise"] = Builtins.mise
-  ["tombi_format"] = (Builtins.tombi_format) { exclude = "mise.toml" } // mise step formats it
   ["pkl_format"] = Builtins.pkl_format
   ["dclint"] = Builtins.dclint
-  ["hadolint"] = (Builtins.hadolint) { glob = "**/Containerfile" }
+  ["droast"] = Builtins.droast
 
   // api
   ["ktlint"] = Builtins.ktlint
