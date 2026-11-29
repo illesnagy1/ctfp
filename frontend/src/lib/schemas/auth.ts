@@ -2,7 +2,13 @@ import { z } from 'zod';
 
 import { m } from '#lib/paraglide/messages.js';
 
-import { zForgotPasswordRequest, zLoginRequest, zRegisterRequest, zResetPasswordRequest } from './api.js';
+import {
+  zChangePasswordRequest,
+  zForgotPasswordRequest,
+  zLoginRequest,
+  zRegisterRequest,
+  zResetPasswordRequest,
+} from './api.js';
 import { email, trimmed, username } from './fields.js';
 
 export const loginSchema = zLoginRequest;
@@ -21,6 +27,10 @@ export const registerSchema = zRegisterRequest
   .refine(passwordsMatch, mismatch);
 
 export const forgotPasswordSchema = zForgotPasswordRequest.extend({ email });
+
+export const changePasswordSchema = zChangePasswordRequest
+  .extend({ confirmPassword: z.string() })
+  .refine((data) => data.newPassword === data.confirmPassword, mismatch);
 
 export const resetPasswordSchema = zResetPasswordRequest
   // The token comes from the emailed link, carried in a hidden field.

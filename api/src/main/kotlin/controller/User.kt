@@ -5,9 +5,11 @@ import com.ctfp.controller.helper.ifMatch
 import com.ctfp.controller.helper.mergePatchOf
 import com.ctfp.controller.helper.operation
 import com.ctfp.dto.AccountExport
+import com.ctfp.dto.ChangePasswordRequest
 import com.ctfp.dto.DeleteAccountRequest
 import com.ctfp.dto.UserUpdateRequest
 import com.ctfp.dto.etag
+import com.ctfp.plugins.AuthRateLimit
 import com.ctfp.plugins.authenticated
 import com.ctfp.service.SubmissionService
 import com.ctfp.service.UserService
@@ -20,6 +22,7 @@ import io.ktor.http.HttpStatusCode.Companion.NotFound
 import io.ktor.http.HttpStatusCode.Companion.PreconditionFailed
 import io.ktor.http.HttpStatusCode.Companion.Unauthorized
 import io.ktor.server.auth.principal
+import io.ktor.server.plugins.ratelimit.rateLimit
 import io.ktor.server.request.receive
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
@@ -66,6 +69,14 @@ fun Route.user(
                     service.deleteMe(call.principal.id, call.receive<DeleteAccountRequest>().password)
                     call.respond(HttpStatusCode.NoContent)
                 }.operation("deleteMe", BadRequest, Unauthorized, Forbidden, NotFound, Conflict)
+                // Rate limited like logins: it checks the current password.
+                rateLimit(AuthRateLimit) {
+                    post("password") {
+                        val request = call.receive<ChangePasswordRequest>()
+                        service.changePassword(call.principal.id, request.currentPassword, request.newPassword)
+                        call.respond(HttpStatusCode.NoContent)
+                    }.operation("changePassword", BadRequest, Unauthorized, Forbidden, NotFound)
+                }
                 get("export") {
                     val id = call.principal.id
                     call.respond(AccountExport(service.getMe(id), submissions.list(id)))

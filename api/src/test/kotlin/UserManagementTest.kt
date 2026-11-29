@@ -175,6 +175,26 @@ class UserManagementTest {
         }
 
     @Test
+    fun `users change their own password with the current one`() =
+        testApplication {
+            configure()
+            startApplication()
+            val token = register("change-password")
+            val path = "/v1/users/me/password"
+
+            val wrong = call(HttpMethod.Post, path, token, """{"currentPassword":"not-the-password","newPassword":"battery-staple"}""")
+            assertEquals(HttpStatusCode.Forbidden, wrong.status)
+            val short = call(HttpMethod.Post, path, token, """{"currentPassword":"correct-horse","newPassword":"x"}""")
+            assertEquals(HttpStatusCode.BadRequest, short.status)
+            val changed = call(HttpMethod.Post, path, token, """{"currentPassword":"correct-horse","newPassword":"battery-staple"}""")
+            assertEquals(HttpStatusCode.NoContent, changed.status)
+
+            val login = """{"login":"change-password","password":"%s"}"""
+            assertEquals(HttpStatusCode.Unauthorized, call(HttpMethod.Post, "/v1/auth/login", body = login.format("correct-horse")).status)
+            assertEquals(HttpStatusCode.OK, call(HttpMethod.Post, "/v1/auth/login", body = login.format("battery-staple")).status)
+        }
+
+    @Test
     fun `players export and delete their own account`() =
         testApplication {
             configure()

@@ -67,6 +67,22 @@ class UserService(
         saveProfile(dao, validated(patched(serializer(), dao.toAdminDto().toProfileUpdate(), patch)))
     }
 
+    /** Sets [id]'s own password to [newPassword] after checking [currentPassword]. */
+    suspend fun changePassword(
+        id: Int,
+        currentPassword: String,
+        newPassword: String,
+    ) {
+        val hash = withTransaction { findUser(id).passwordHash }
+        if (!hasher.verify(currentPassword, hash)) {
+            audit("authn_password_change_fail", "user" to id, "reason" to "wrong password", level = Level.WARN)
+            throw ApiException(HttpStatusCode.Forbidden, "Wrong password")
+        }
+        val newHash = hasher.hash(newPassword)
+        withTransaction { lockUser(id).passwordHash = newHash }
+        audit("authn_password_change", "user" to id)
+    }
+
     /** Deletes [id]'s own account after checking [password]; the last admin can't, or no one could manage the CTF. */
     suspend fun deleteMe(
         id: Int,

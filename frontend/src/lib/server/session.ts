@@ -149,6 +149,12 @@ export async function listSessions(userId: number, cookies: CookieJar): Promise<
   return sessions.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+/** Ends every session of [userId] but the one [cookies] belong to, e.g. after a password change. */
+export async function revokeOtherSessions(userId: number, cookies: CookieJar) {
+  const others = (await listSessions(userId, cookies)).filter((session) => !session.current);
+  await Promise.all(others.map((session) => store.delete(session.id)));
+}
+
 /** Ends session [id] (a [SessionInfo.id]) if it belongs to [userId]; false when there's no such session of theirs. */
 export async function revokeSession(userId: number, id: string): Promise<boolean> {
   const parsed = sessionSchema.safeParse(await store.get(id));

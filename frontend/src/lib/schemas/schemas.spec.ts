@@ -2,7 +2,7 @@ import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { describe, expect, it } from 'vitest';
 
-import { registerSchema, resetPasswordSchema } from './auth';
+import { changePasswordSchema, registerSchema, resetPasswordSchema } from './auth';
 import { createChallengeSchema } from './challenge';
 import { createFlagSchema } from './flag';
 import { idsSchema } from './ids';
@@ -11,6 +11,23 @@ import { createUserSchema, editUserSchema, setBannedSchema } from './user';
 
 const issuePaths = (result: { success: boolean; error?: { issues: { path: PropertyKey[] }[] } }) =>
   result.error?.issues.map((issue) => issue.path.join('.')) ?? [];
+
+describe('changePasswordSchema', () => {
+  const valid = { currentPassword: 'correct-horse', newPassword: 'battery-staple', confirmPassword: 'battery-staple' };
+
+  it('accepts the current password and a matching new one', () => {
+    expect(changePasswordSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it('reports a mismatch on the confirmation and a short new password', () => {
+    expect(issuePaths(changePasswordSchema.safeParse({ ...valid, confirmPassword: 'other' }))).toEqual([
+      'confirmPassword',
+    ]);
+    expect(issuePaths(changePasswordSchema.safeParse({ ...valid, newPassword: 'x', confirmPassword: 'x' }))).toEqual([
+      'newPassword',
+    ]);
+  });
+});
 
 describe('resetPasswordSchema', () => {
   const valid = { token: 'abc', password: 'new-battery-staple', confirmPassword: 'new-battery-staple' };

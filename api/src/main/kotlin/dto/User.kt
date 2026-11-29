@@ -249,6 +249,17 @@ data class AccountExport(
     val submissions: List<SubmissionResponse>,
 )
 
+/** Changing the password needs the current one, so a stolen session alone can't take over the account. */
+@Serializable
+data class ChangePasswordRequest(
+    @JsonSchema.MinLength(1)
+    @JsonSchema.MaxLength(Limits.PASSWORD_MAX)
+    val currentPassword: String,
+    @JsonSchema.MinLength(Limits.PASSWORD_MIN)
+    @JsonSchema.MaxLength(Limits.PASSWORD_MAX)
+    val newPassword: String,
+)
+
 /** Deleting the account needs the password, so a stolen session alone can't. */
 @Serializable
 data class DeleteAccountRequest(

@@ -8,6 +8,7 @@
   import UserProfile from '#lib/components/users/user-profile.svelte';
   import { m } from '#lib/paraglide/messages.js';
 
+  import ChangePassword from './change-password.svelte';
   import DeleteAccount from './delete-account.svelte';
   import { sessionColumns } from './session-columns.js';
 
@@ -34,6 +35,7 @@
         <DownloadIcon class="size-4" />
         {m.account_export()}
       </a>
+      {#if data.passwordForm}<ChangePassword data={data.passwordForm} />{/if}
       <DeleteAccount data={data.deleteForm} />
     </div>
   {/if}

@@ -11,14 +11,22 @@ import {
   patchUser,
   patchMe,
   deleteMe,
+  changePassword,
 } from '#lib/api/index.js';
 import { status } from '#lib/http.js';
 import { m } from '#lib/paraglide/messages.js';
+import { changePasswordSchema } from '#lib/schemas/auth.js';
 import { deleteAccountSchema, editUserData, editUserFormId, editUserSchema } from '#lib/schemas/user.js';
 import { apiClient, call } from '#lib/server/api.js';
 import { apiFormError } from '#lib/server/form.js';
 import { problemMessage } from '#lib/server/problem.js';
-import { currentSessionId, deleteSession, listSessions, revokeSession } from '#lib/server/session.js';
+import {
+  currentSessionId,
+  deleteSession,
+  listSessions,
+  revokeOtherSessions,
+  revokeSession,
+} from '#lib/server/session.js';
 import { isAdminUser } from '#lib/types/user.js';
 
 import type { Actions, PageServerLoad } from './$types';
@@ -67,12 +75,14 @@ export const load: PageServerLoad = async (event) => {
         : undefined;
   if (submissions?.error) error(submissions.response.status, problemMessage(submissions.error));
   const deleteForm = self ? await superValidate(zod4(deleteAccountSchema), { id: 'delete-account' }) : undefined;
+  const passwordForm = self ? await superValidate(zod4(changePasswordSchema), { id: 'change-password' }) : undefined;
   // Only your own: the store doesn't know who may see whose devices beyond that.
   const sessions = self ? await listSessions(user.id, event.cookies) : undefined;
   return {
     profile: data,
     editForm,
     deleteForm,
+    passwordForm,
     admin: user.role === 'ADMIN',
     self,
     submissions: submissions?.data,
@@ -129,6 +139,30 @@ export const actions: Actions = {
       redirect(status.SEE_OTHER, '/login');
     }
     return {};
+  },
+
+  changePassword: async (event) => {
+    const { user } = event.locals;
+    if (!user) redirect(status.SEE_OTHER, '/login');
+    // Only your own: changePassword has no id.
+    if (userId(event) !== user.id) error(status.FORBIDDEN, 'You can only change your own password');
+
+    const form = await superValidate(event, zod4(changePasswordSchema));
+    const { currentPassword, newPassword } = form.data;
+    // Never send the passwords back.
+    form.data = { currentPassword: '', newPassword: '', confirmPassword: '' };
+    if (!form.valid) return fail(status.BAD_REQUEST, { form });
+
+    const { error: apiError, response } = await call(
+      changePassword({ client: apiClient(event), body: { currentPassword, newPassword } }),
+    );
+    if (response.status === status.FORBIDDEN) {
+      return setError(form, 'currentPassword', m.account_password_wrong());
+    }
+    if (apiError) return apiFormError(form, response, apiError, 'Changing password');
+    // Whoever else is signed in, possibly with the old password, is signed out; this browser stays.
+    await revokeOtherSessions(user.id, event.cookies);
+    return { form };
   },
 
   deleteAccount: async (event) => {
