@@ -17,6 +17,7 @@ local linters = new Mapping<String, Step | Group> {
   ["dclint"] = Builtins.dclint
   ["compose_lint"] = new Step {
     glob = Builtins.dclint.glob
+    exclude = "compose.build.yml"
     check = "compose-lint check {{files}}"
   }
   ["droast"] = Builtins.droast

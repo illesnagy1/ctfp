@@ -18,9 +18,6 @@ export default defineConfig({
       // OpenTelemetry spans for handle, loads, actions and endpoints; exported only when src/instrumentation.server.ts
       // finds an OTLP endpoint.
       tracing: { server: true },
-      // Public URL, baked in at build time; trusted origin for CSRF checks on form actions.
-      // Unset: derived from the Host header with https assumed, so plain-http form posts get a 403.
-      paths: { origin: process.env.ORIGIN || undefined },
       // Nonces for SSR pages, hashes for prerendered ones; the nonce reaches app.html's theme script too.
       // Inline styles stay allowed: components (bits-ui, the editor) set style attributes.
       csp: {

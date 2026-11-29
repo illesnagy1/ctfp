@@ -56,7 +56,7 @@
     "@sjsf/shadcn4-theme": "^3.5.0",
     "@sjsf/sveltekit3": "^3.9.0",
     "@sjsf/zod4-validator": "^3.9.0",
-    "@sveltejs/adapter-node": "^6.0.0",
+    "@sveltejs/adapter-node": "^6.0.2",
     "@sveltejs/kit": "^3.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "@tailwindcss/forms": "^0.5.11",

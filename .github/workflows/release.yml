@@ -1,0 +1,135 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io
+      id-token: write # Sigstore certificate for the attestations
+      attestations: write
+      artifact-metadata: write
+    strategy:
+      matrix:
+        service: [api, frontend]
+    env:
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Image name and version
+        id: meta
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          echo "image=ghcr.io/${OWNER,,}/ctfp-$SERVICE" >> "$GITHUB_OUTPUT"
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.service }}
+          file: ${{ matrix.service }}/Containerfile
+          push: true
+          tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
+          # Links the package to this repository on GHCR.
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          # Provenance comes from actions/attest below.
+          provenance: false
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.meta.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      # trivy pinned in mise.toml, checksum-verified against mise.lock
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          install_args: trivy
+          cache: false # no cache poisoning in a release build
+
+      - name: Image SBOM
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: trivy image --quiet --image-src remote --format cyclonedx --output image.cdx.json "$IMAGE@$DIGEST"
+
+      - name: Attest image SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.meta.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: image.cdx.json
+          push-to-registry: true
+
+      # The image scan misses most of the fat jar's dependencies; Gradle knows all of them.
+      - name: Dependency SBOM
+        if: matrix.service == 'api'
+        working-directory: api
+        run: ./gradlew cyclonedxDirectBom --no-daemon
+
+      - name: Attest dependency SBOM
+        if: matrix.service == 'api'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.meta.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: api/build/reports/cyclonedx-direct/bom.json
+          push-to-registry: true
+
+  release:
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release
+      packages: read # resolve image digests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: compose.yml pinned to this release's image digests
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          for svc in api frontend; do
+            image=ghcr.io/${OWNER,,}/ctfp-$svc
+            digest=$(skopeo inspect --format '{{.Digest}}' "docker://$image:$version")
+            sed -i "s|ghcr\.io/[^/]*/ctfp-$svc:\${CTFP_VERSION[^}]*}|$image:$version@$digest|" compose.yml
+          done
+          if grep -q CTFP_VERSION compose.yml; then
+            echo "compose.yml still references CTFP_VERSION" >&2
+            exit 1
+          fi
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" compose.yml --verify-tag --generate-notes

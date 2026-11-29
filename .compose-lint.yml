@@ -1,0 +1,5 @@
+rules:
+  CL-0019:
+    exclude_services:
+      api: "Release workflow publishes a compose.yml pinned to the image digests"
+      frontend: "Release workflow publishes a compose.yml pinned to the image digests"

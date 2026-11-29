@@ -2,9 +2,8 @@ name: ctfp
 
 services:
   api:
-    build:
-      context: ./api
-      dockerfile: Containerfile
+    # Release images; compose.build.yml builds them from source instead (mise run up).
+    image: ghcr.io/illesnagy1/ctfp-api:${CTFP_VERSION:?set CTFP_VERSION to a release, e.g. 1.0.0}
     depends_on:
       db:
         condition: service_healthy
@@ -65,17 +64,15 @@ services:
       timeout: 3s
       retries: 10
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Containerfile
-      args:
-        ORIGIN: ${ORIGIN:-http://localhost:3000}
+    image: ghcr.io/illesnagy1/ctfp-frontend:${CTFP_VERSION:?set CTFP_VERSION to a release, e.g. 1.0.0}
     depends_on:
       api:
         condition: service_started
       redis:
         condition: service_healthy
     environment:
+      # Public URL: trusted origin for CSRF checks on form actions.
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
       API_URL: http://api:8080
       # Uploads stream through the frontend; keep this a bit above the api's UPLOADS_MAX_BYTES (500 MiB).
       BODY_SIZE_LIMIT: 501M

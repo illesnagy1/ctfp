@@ -1,0 +1,14 @@
+# Builds the api and frontend from source instead of pulling release images:
+#   CTFP_VERSION=dev podman compose -f compose.yml -f compose.build.yml up --build   (mise run up)
+name: ctfp
+
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Containerfile
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Containerfile
