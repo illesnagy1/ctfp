@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.detekt)
     alias(libs.plugins.kover)
+    alias(libs.plugins.cyclonedx)
 }
 
 group = "com.ctfp"
@@ -120,6 +121,12 @@ tasks.register<JavaExec>("generateOpenApi") {
             .file("openapi.json")
             .asFile.path,
     )
+}
+
+// SBOM of what ships in the fat jar: build/reports/cyclonedx-direct/bom.json
+tasks.cyclonedxDirectBom {
+    includeConfigs = listOf("runtimeClasspath")
+    projectType = org.cyclonedx.model.Component.Type.APPLICATION
 }
 
 tasks.register<JavaExec>("generateMigration") {
