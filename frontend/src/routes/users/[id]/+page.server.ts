@@ -18,7 +18,7 @@ import { deleteAccountSchema, editUserData, editUserFormId, editUserSchema } fro
 import { apiClient, call } from '#lib/server/api.js';
 import { apiFormError } from '#lib/server/form.js';
 import { problemMessage } from '#lib/server/problem.js';
-import { deleteSession } from '#lib/server/session.js';
+import { currentSessionId, deleteSession, listSessions, revokeSession } from '#lib/server/session.js';
 import { isAdminUser } from '#lib/types/user.js';
 
 import type { Actions, PageServerLoad } from './$types';
@@ -67,7 +67,17 @@ export const load: PageServerLoad = async (event) => {
         : undefined;
   if (submissions?.error) error(submissions.response.status, problemMessage(submissions.error));
   const deleteForm = self ? await superValidate(zod4(deleteAccountSchema), { id: 'delete-account' }) : undefined;
-  return { profile: data, editForm, deleteForm, admin: user.role === 'ADMIN', self, submissions: submissions?.data };
+  // Only your own: the store doesn't know who may see whose devices beyond that.
+  const sessions = self ? await listSessions(user.id, event.cookies) : undefined;
+  return {
+    profile: data,
+    editForm,
+    deleteForm,
+    admin: user.role === 'ADMIN',
+    self,
+    submissions: submissions?.data,
+    sessions,
+  };
 };
 
 export const actions: Actions = {
@@ -102,6 +112,23 @@ export const actions: Actions = {
       : await call(patchMe({ client, headers: ifMatch, body: profile }));
     if (apiError) return apiFormError(form, response, apiError, 'Updating user');
     return { form };
+  },
+
+  revokeSession: async (event) => {
+    const { user } = event.locals;
+    if (!user) redirect(status.SEE_OTHER, '/login');
+    if (userId(event) !== user.id) error(status.FORBIDDEN, 'You can only log out your own sessions');
+
+    const id = (await event.request.formData()).get('id');
+    // revokeSession only ends a session of this user, so another user's id can't log them out.
+    if (typeof id !== 'string' || !(await revokeSession(user.id, id))) {
+      return fail(status.NOT_FOUND, { message: m.sessions_not_found() });
+    }
+    if (id === (await currentSessionId(event.cookies))) {
+      await deleteSession(event.cookies);
+      redirect(status.SEE_OTHER, '/login');
+    }
+    return {};
   },
 
   deleteAccount: async (event) => {

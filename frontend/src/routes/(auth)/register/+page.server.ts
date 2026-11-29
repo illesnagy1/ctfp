@@ -33,7 +33,7 @@ export const actions: Actions = {
     );
     if (error) return apiFormError(form, response, error, 'Registration');
 
-    await createSession(event.cookies, data);
+    await createSession(event, data);
     return redirect(status.SEE_OTHER, '/');
   },
 };

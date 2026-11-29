@@ -28,7 +28,7 @@ export const actions: Actions = {
     const { data, error, response } = await call(logIn({ client: apiClient(event), body: { login, password } }));
     if (error) return apiFormError(form, response, error, 'Login');
 
-    await createSession(event.cookies, data);
+    await createSession(event, data);
     return redirect(status.SEE_OTHER, '/');
   },
 };

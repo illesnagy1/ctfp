@@ -9,6 +9,7 @@
   import { m } from '#lib/paraglide/messages.js';
 
   import DeleteAccount from './delete-account.svelte';
+  import { sessionColumns } from './session-columns.js';
 
   let { data } = $props();
 </script>
@@ -37,6 +38,19 @@
     </div>
   {/if}
 </div>
+
+{#if data.sessions}
+  <section class="mx-auto w-full max-w-6xl px-4 pb-12">
+    <h2 class="pb-4 text-xl font-semibold tracking-tight">{m.sessions_title()}</h2>
+    <DataTable
+      data={data.sessions}
+      columns={sessionColumns}
+      selectable={false}
+      getRowId={(session) => session.id}
+      search={{ placeholder: m.sessions_filter_placeholder() }}
+    />
+  </section>
+{/if}
 
 {#if data.submissions}
   <section class="mx-auto w-full max-w-6xl px-4 pb-12">
