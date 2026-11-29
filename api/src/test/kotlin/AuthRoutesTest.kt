@@ -94,6 +94,7 @@ class AuthRoutesTest {
             configure()
             startApplication()
             val admin = registerAdmin("closed-admin")
+
             suspend fun setOpen(open: Boolean) =
                 assertEquals(
                     HttpStatusCode.OK,

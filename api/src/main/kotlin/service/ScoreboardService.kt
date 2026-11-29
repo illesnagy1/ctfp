@@ -44,8 +44,7 @@ class ScoreboardService(
                     .where {
                         (SubmissionTable.isCorrect eq true) and
                             (frozenAt?.let { SubmissionTable.submittedAt lessEq it } ?: Op.TRUE)
-                    }
-                    .map { Solve(it[SubmissionTable.userId].value, it[SubmissionTable.flagId]?.value, it[SubmissionTable.submittedAt]) }
+                    }.map { Solve(it[SubmissionTable.userId].value, it[SubmissionTable.flagId]?.value, it[SubmissionTable.submittedAt]) }
                     .filter { it.userId in players }
 
             val solversPerFlag = solves.mapNotNull { it.flagId }.groupingBy { it }.eachCount()

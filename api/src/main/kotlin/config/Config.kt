@@ -75,6 +75,14 @@ data class MailConfig(
 )
 
 @Serializable
+data class MetricsConfig(
+    /** Bearer token for /metrics; empty: /metrics only exists in development. */
+    val token: String,
+) {
+    override fun toString() = "MetricsConfig(token=${if (token.isEmpty()) "unset" else "set"})"
+}
+
+@Serializable
 data class AppConfig(
     val jwt: JwtConfig,
     val postgres: PostgresConfig,
@@ -93,6 +101,8 @@ fun ApplicationConfig.uploadsConfig(): UploadsConfig = property("uploads").getAs
 fun ApplicationConfig.mailConfig(): MailConfig = property("mail").getAs()
 
 fun ApplicationConfig.rateLimitConfig(): RateLimitConfig = property("rateLimit").getAs()
+
+fun ApplicationConfig.metricsConfig(): MetricsConfig = property("metrics").getAs()
 
 fun ApplicationConfig.appConfig() =
     AppConfig(

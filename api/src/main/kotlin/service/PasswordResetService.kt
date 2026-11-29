@@ -10,6 +10,9 @@ import com.ctfp.service.helper.PasswordHasher
 import com.ctfp.service.helper.audit
 import com.ctfp.service.helper.sha256Hex
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
@@ -17,15 +20,12 @@ import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.jdbc.update
 import org.slf4j.LoggerFactory
 import org.slf4j.event.Level
+import java.security.SecureRandom
+import java.util.Base64
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import java.security.SecureRandom
-import java.util.Base64
 
 /**
  * Password recovery by email. The link carries a random token; only its SHA-256 is stored, so a leaked database

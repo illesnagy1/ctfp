@@ -17,9 +17,9 @@ import io.ktor.server.plugins.requestvalidation.RequestValidationException
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.path
 import io.ktor.server.response.respondText
+import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.dao.exceptions.EntityNotFoundException
 import org.slf4j.event.Level
-import kotlinx.serialization.json.Json
 import java.sql.SQLException
 
 /** SQLSTATE for a unique constraint violation, the same in PostgreSQL and H2. */

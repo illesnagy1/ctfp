@@ -1,5 +1,6 @@
 package com.ctfp.plugins
 
+import com.ctfp.config.metricsConfig
 import com.ctfp.domain.db.withTransaction
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -81,7 +82,7 @@ fun Application.configureMonitoring() {
     }
 
     routing {
-        metrics(prometheus, environment.config.propertyOrNull("metrics.token")?.getString().orEmpty())
+        metrics(prometheus)
         get("/livez") {
             call.respondText("ok")
         }
@@ -97,14 +98,19 @@ fun Application.configureMonitoring() {
     }
 }
 
-/** The metrics name routes and show load, so outside development they need [token] as a bearer token. */
-private fun Route.metrics(
-    prometheus: PrometheusMeterRegistry,
-    token: String,
-) {
+/** The metrics name routes and show load, so outside development they need `metrics.token` as a bearer token. */
+private fun Route.metrics(prometheus: PrometheusMeterRegistry) {
+    val token =
+        application.environment.config
+            .metricsConfig()
+            .token
     if (token.isEmpty() && !application.developmentMode) return
     get("/metrics") {
-        val sent = call.request.header(HttpHeaders.Authorization)?.removePrefix("Bearer ").orEmpty()
+        val sent =
+            call.request
+                .header(HttpHeaders.Authorization)
+                ?.removePrefix("Bearer ")
+                .orEmpty()
         if (token.isNotEmpty() && !MessageDigest.isEqual(sent.toByteArray(), token.toByteArray())) {
             call.respondText("", status = HttpStatusCode.Unauthorized)
         } else {

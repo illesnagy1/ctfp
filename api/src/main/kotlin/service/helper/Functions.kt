@@ -70,4 +70,3 @@ fun deleteAccount(user: UserDAO) {
     PasswordResetTokenTable.deleteWhere { PasswordResetTokenTable.userId eq user.id }
     user.delete()
 }
-

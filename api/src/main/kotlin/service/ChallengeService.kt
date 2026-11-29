@@ -80,7 +80,11 @@ class ChallengeService(
         if (challenge.timeLimit <= 0) throw ApiException(HttpStatusCode.BadRequest, "This challenge isn't timed")
         withTransaction {
             // The player's row lock (as for submissions) runs their starts one at a time, so the first one stands.
-            UserTable.select(UserTable.id).where { UserTable.id eq userId }.forUpdate().toList()
+            UserTable
+                .select(UserTable.id)
+                .where { UserTable.id eq userId }
+                .forUpdate()
+                .toList()
             val mine = (ChallengeStartTable.userId eq userId) and (ChallengeStartTable.challengeId eq id)
             if (ChallengeStartTable.select(ChallengeStartTable.id).where(mine).empty()) {
                 ChallengeStartTable.insert {
@@ -121,8 +125,7 @@ class ChallengeService(
                 .select(SubmissionTable.challengeId, SubmissionTable.flagId)
                 .where {
                     (SubmissionTable.isCorrect eq true) and (SubmissionTable.challengeId inList ids) and rankedPlayers() and frozen
-                }
-                .map { it[SubmissionTable.challengeId].value to it[SubmissionTable.flagId]?.value }
+                }.map { it[SubmissionTable.challengeId].value to it[SubmissionTable.flagId]?.value }
         val solversPerChallenge = solves.groupingBy { it.first }.eachCount()
         val solversPerFlag = solves.mapNotNull { it.second }.groupingBy { it }.eachCount()
         val values =
@@ -142,12 +145,13 @@ class ChallengeService(
             }
 
         val started =
-            userId?.let {
-                ChallengeStartTable
-                    .select(ChallengeStartTable.challengeId, ChallengeStartTable.startedAt)
-                    .where { (ChallengeStartTable.userId eq it) and (ChallengeStartTable.challengeId inList ids) }
-                    .associate { row -> row[ChallengeStartTable.challengeId].value to row[ChallengeStartTable.startedAt] }
-            }.orEmpty()
+            userId
+                ?.let {
+                    ChallengeStartTable
+                        .select(ChallengeStartTable.challengeId, ChallengeStartTable.startedAt)
+                        .where { (ChallengeStartTable.userId eq it) and (ChallengeStartTable.challengeId inList ids) }
+                        .associate { row -> row[ChallengeStartTable.challengeId].value to row[ChallengeStartTable.startedAt] }
+                }.orEmpty()
 
         return challenges.map { challenge ->
             val id = challenge.id.value

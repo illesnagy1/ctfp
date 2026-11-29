@@ -44,7 +44,14 @@ fun main(args: Array<String>) {
         return
     }
 
-    val versions = directory.listFiles().orEmpty().mapNotNull { VERSIONED.matchEntire(it.name)?.groupValues?.get(1)?.toInt() }
+    val versions =
+        directory.listFiles().orEmpty().mapNotNull {
+            VERSIONED
+                .matchEntire(it.name)
+                ?.groupValues
+                ?.get(1)
+                ?.toInt()
+        }
     val next = (versions.maxOrNull() ?: 0) + 1
     val file = directory.resolve("V${next}__$name.sql")
     file.writeText(statements.joinToString(";\n", postfix = ";\n"))

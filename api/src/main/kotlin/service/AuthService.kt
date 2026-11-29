@@ -22,8 +22,8 @@ import io.ktor.http.HttpStatusCode
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.or
 import org.slf4j.event.Level
-import kotlin.time.Clock
 import java.util.Date
+import kotlin.time.Clock
 
 class AuthService(
     private val jwt: JwtConfig,

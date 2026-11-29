@@ -21,11 +21,11 @@ import com.ctfp.service.helper.lockUser
 import com.ctfp.service.helper.patched
 import com.ctfp.service.helper.validated
 import io.ktor.http.HttpStatusCode
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.serializer
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.slf4j.event.Level
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.serializer
 
 class UserService(
     private val hasher: PasswordHasher,

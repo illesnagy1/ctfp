@@ -9,8 +9,8 @@ import com.ctfp.dto.AdminUserCreateRequest
 import com.ctfp.dto.AdminUserUpdateRequest
 import com.ctfp.dto.etag
 import com.ctfp.plugins.adminOnly
-import com.ctfp.service.ApiException
 import com.ctfp.service.AdminUserService
+import com.ctfp.service.ApiException
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.HttpStatusCode.Companion.BadRequest

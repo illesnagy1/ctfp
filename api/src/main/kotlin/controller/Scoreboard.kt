@@ -42,7 +42,11 @@ private const val FIRST_NON_ASCII = 0x80
 /** CTFtime wants non-ASCII characters (e.g. in team names) as `\uXXXX`; in JSON text they can only be in strings. */
 internal fun escapeNonAscii(json: String) =
     buildString(json.length) {
-        for (char in json)
-            if (char.code < FIRST_NON_ASCII) append(char)
-            else append("\\u%04x".format(char.code))
+        for (char in json) {
+            if (char.code < FIRST_NON_ASCII) {
+                append(char)
+            } else {
+                append("\\u%04x".format(char.code))
+            }
+        }
     }

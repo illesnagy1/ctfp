@@ -19,6 +19,7 @@ interface UserProfileFields {
     val country: String?
     val website: String?
     val soundEnabled: Boolean
+
     @JsonSchema.MaxLength(Limits.VISIBILITY_SETTINGS_MAX)
     val visibilitySettings: String?
 }
