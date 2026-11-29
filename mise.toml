@@ -78,36 +78,6 @@ description = "Build and start the full stack from source"
 env = { CTFP_VERSION = "dev" }
 run = "podman compose -f compose.yml -f compose.build.yml up --build"
 
-[tasks."sbom:api"]
-description = "CycloneDX SBOM of the api's runtime dependencies (api/build/reports/cyclonedx-direct/bom.json)"
-dir = "api"
-run = "./gradlew cyclonedxDirectBom"
-
-[tasks.sbom]
-description = "CycloneDX SBOMs of the api's dependencies and every image in compose.yml (sbom/)"
-depends = ["sbom:api"]
-run = '''
-set -eu
-mkdir -p sbom
-out=$PWD/sbom
-cp api/build/reports/cyclonedx-direct/bom.json "$out/api-deps.cdx.json"
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-# trivy reads podman images only through its API socket; a docker-archive needs no daemon.
-# The archive path becomes the SBOM's subject name, hence the relative ctfp-<svc>.tar.
-for svc in api frontend; do
-  podman build -q -t "ctfp-$svc:sbom" -f "$svc/Containerfile" "$svc" >/dev/null
-  podman save -q --format docker-archive -o "$tmp/ctfp-$svc.tar" "ctfp-$svc:sbom"
-  (cd "$tmp" && trivy image -q --format cyclonedx --input "ctfp-$svc.tar" -o "$out/$svc.cdx.json")
-done
-# upstream images only; ctfp's own are the ones built above
-grep -oE 'image: \S+' compose.yml | cut -d' ' -f2 | grep -v CTFP_VERSION | while read -r img; do
-  name=${img##*/}
-  name=${name%%[:@]*}
-  trivy image -q --image-src remote --format cyclonedx -o "sbom/$name.cdx.json" "$img"
-done
-'''
-
 [tasks.hooks]
 description = "Install git hooks"
 run = "hk install --mise"

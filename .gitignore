@@ -2,4 +2,3 @@ mise.local.toml
 .env
 .env.*
 !.env.example
-sbom/
