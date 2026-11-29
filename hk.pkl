@@ -20,6 +20,8 @@ local linters = new Mapping<String, Step | Group> {
     check = "compose-lint check {{files}}"
   }
   ["droast"] = Builtins.droast
+  ["actionlint"] = Builtins.actionlint // shellchecks run: scripts too
+  ["zizmor"] = Builtins.zizmor
 
   // api
   ["ktlint"] = Builtins.ktlint
