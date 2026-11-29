@@ -1,5 +1,5 @@
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
-import adapter from '@sveltejs/adapter-node';
+import adapter from '@sveltejs/adapter-bun';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { playwright } from '@vitest/browser-playwright';
@@ -13,8 +13,8 @@ export default defineConfig({
         // Force runes mode for the project, except for libraries. Can be removed in svelte 6.
         runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true),
       },
-      // Builds a standalone server into build/, run by the Containerfile with `bun index.js`.
-      adapter: adapter(),
+      // Builds a standalone Bun.serve server into build/, run by the Containerfile with `bun index.js`.
+      adapter: adapter({ precompress: true }),
       // OpenTelemetry spans for handle, loads, actions and endpoints; exported only when src/instrumentation.server.ts
       // finds an OTLP endpoint.
       tracing: { server: true },

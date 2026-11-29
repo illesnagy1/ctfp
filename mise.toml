@@ -76,7 +76,7 @@ run = "./gradlew koverHtmlReport koverLog"
 [tasks.up]
 description = "Build and start the full stack from source"
 env = { CTFP_VERSION = "dev" }
-run = "podman compose -f compose.yml -f compose.build.yml up --build"
+run = "podman compose -f compose.yml -f compose.build.yml up --build --force-recreate"
 
 [tasks.hooks]
 description = "Install git hooks"

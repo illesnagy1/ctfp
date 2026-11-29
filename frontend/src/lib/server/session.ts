@@ -1,7 +1,8 @@
 import { dev } from '$app/env';
 import { REDIS_URL, SESSION_IDLE_MINUTES } from '$app/env/private';
+import { createKeyv } from '@keyv/redis';
 import type { Cookies } from '@sveltejs/kit';
-import { createClient } from 'redis';
+import { Keyv } from 'keyv';
 import { z } from 'zod';
 
 const sessionUserSchema = z.object({
@@ -20,88 +21,26 @@ const sessionSchema = z.object({
 export type SessionUser = z.infer<typeof sessionUserSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 
-interface SessionStore {
-  get(key: string): Promise<Session | undefined>;
-  /** Stores [session] until [ttlSeconds] from now. */
-  set(key: string, session: Session, ttlSeconds: number): Promise<void>;
-  /** Moves an existing session's end to [ttlSeconds] from now. */
-  touch(key: string, ttlSeconds: number): Promise<void>;
-  delete(key: string): Promise<void>;
-}
-
-class MemoryStore implements SessionStore {
-  private readonly sessions = new Map<string, { session: Session; until: number }>();
-
-  constructor() {
-    setInterval(() => {
-      const now = Date.now() / 1000;
-      for (const [key, { until }] of this.sessions) {
-        if (until <= now) this.sessions.delete(key);
-      }
-    }, 60_000).unref?.();
-  }
-
-  async get(key: string) {
-    const entry = this.sessions.get(key);
-    if (entry && entry.until <= Date.now() / 1000) {
-      this.sessions.delete(key);
-      return undefined;
-    }
-    return entry?.session;
-  }
-
-  async set(key: string, session: Session, ttlSeconds: number) {
-    this.sessions.set(key, { session, until: Date.now() / 1000 + ttlSeconds });
-  }
-
-  async touch(key: string, ttlSeconds: number) {
-    const entry = this.sessions.get(key);
-    if (entry) entry.until = Date.now() / 1000 + ttlSeconds;
-  }
-
-  async delete(key: string) {
-    this.sessions.delete(key);
-  }
-}
-
-class RedisStore implements SessionStore {
-  private readonly client: ReturnType<typeof createClient>;
-  private readonly ready: Promise<unknown>;
-
-  constructor(url: string) {
-    this.client = createClient({ url });
-    this.client.on('error', (error) => console.error('Redis session store error', error));
-    this.ready = this.client.connect();
-  }
-
-  async get(key: string) {
-    await this.ready;
-    const value = await this.client.get(`session:${key}`);
-    if (!value) return undefined;
-    // Treat a stored session that no longer matches the schema as logged out.
-    const parsed = sessionSchema.safeParse(JSON.parse(value));
-    return parsed.success ? parsed.data : undefined;
-  }
-
-  async set(key: string, session: Session, ttlSeconds: number) {
-    await this.ready;
-    await this.client.set(`session:${key}`, JSON.stringify(session), { expiration: { type: 'EX', value: ttlSeconds } });
-  }
-
-  async touch(key: string, ttlSeconds: number) {
-    await this.ready;
-    await this.client.expire(`session:${key}`, ttlSeconds);
-  }
-
-  async delete(key: string) {
-    await this.ready;
-    await this.client.del(`session:${key}`);
-  }
+// Expired entries are only dropped on read; fine for the in-memory store, which only dev uses.
+function createStore() {
+  const store: Keyv<unknown> = REDIS_URL
+    ? createKeyv(REDIS_URL, { namespace: 'session' })
+    : new Keyv({ namespace: 'session' });
+  // Without a listener, a dropped Redis connection crashes the process. With one, a failed get returns undefined (logged out).
+  store.on('error', (error) => console.error('Session store error', error));
+  // The adapter never calls process.exit; the open socket would keep the server alive after SIGTERM.
+  process.once('sveltekit:shutdown', () => void store.disconnect());
+  return store;
 }
 
 // Kept on globalThis so the in-memory store survives Vite hot reloads in dev.
-const globalStore = globalThis as typeof globalThis & { ctfpSessionStore?: SessionStore };
-const store = (globalStore.ctfpSessionStore ??= REDIS_URL ? new RedisStore(REDIS_URL) : new MemoryStore());
+const globalStore = globalThis as typeof globalThis & { ctfpSessionStore?: Keyv<unknown> };
+const store = (globalStore.ctfpSessionStore ??= createStore());
+
+/** Stores [session] until [ttlSeconds] from now. */
+async function storeSession(key: string, session: Session, ttlSeconds: number) {
+  if (!(await store.set(key, session, ttlSeconds * 1000))) throw new Error('Could not store the session');
+}
 
 // `__Host-`: the browser only accepts it over HTTPS, for this exact host and path `/`, so a subdomain or plain-HTTP
 // page can't plant or overwrite it (session fixation). Dev runs on plain HTTP, where the prefix isn't allowed.
@@ -126,7 +65,7 @@ export async function createSession(cookies: Cookies, session: Session) {
   // A new login replaces the browser's previous session instead of leaving it valid in the store.
   await deleteSession(cookies);
   const sessionId = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
-  await store.set(await storeKey(sessionId), session, ttlFor(session));
+  await storeSession(await storeKey(sessionId), session, ttlFor(session));
 
   cookies.set(SESSION_COOKIE, sessionId, {
     path: '/',
@@ -140,9 +79,13 @@ export async function createSession(cookies: Cookies, session: Session) {
 /** The session for a cookie value, if it exists and hasn't been idle too long; each use restarts the idle timer. */
 export async function getSession(sessionId: string): Promise<Session | undefined> {
   const key = await storeKey(sessionId);
-  const session = await store.get(key);
-  if (session) await store.touch(key, ttlFor(session));
-  return session;
+  // Treat a stored session that no longer matches the schema as logged out.
+  const parsed = sessionSchema.safeParse(await store.get(key));
+  // Keyv treats a TTL <= 0 as no expiry, so an expired token must not be stored again.
+  if (!parsed.success || ttlFor(parsed.data) <= 0) return undefined;
+  // Rewriting the session restarts its idle timer.
+  await storeSession(key, parsed.data, ttlFor(parsed.data));
+  return parsed.data;
 }
 
 export async function deleteSession(cookies: Cookies) {
