@@ -15,6 +15,10 @@ local linters = new Mapping<String, Step | Group> {
   ["mise"] = Builtins.mise
   ["pkl_format"] = Builtins.pkl_format
   ["dclint"] = Builtins.dclint
+  ["compose_lint"] = new Step {
+    glob = Builtins.dclint.glob
+    check = "compose-lint check {{files}}"
+  }
   ["droast"] = Builtins.droast
 
   // api
@@ -25,7 +29,7 @@ local linters = new Mapping<String, Step | Group> {
     check = "./gradlew detekt --console=plain -q"
   }
 
-  // frontend, binaries from frontend/node_modules/.bin (mise env _.path)
+  // frontend
   ["frontend"] = new Group {
     dir = "frontend"
     steps {
