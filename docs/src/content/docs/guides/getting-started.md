@@ -21,8 +21,13 @@ mise run dev      # api and the frontend dev server (not containerized)
 ## Full stack (with podman)
 
 ```sh
-JWT_SECRET=$(openssl rand -hex 32) mise run up
+echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" >> .env
+mise run up
 ```
+
+The frontend listens on `127.0.0.1:3000`. To serve it publicly, put a TLS
+reverse proxy in front and set `ADDRESS_HEADER=X-Forwarded-For`.
 
 ## Useful tasks
 

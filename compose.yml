@@ -15,7 +15,7 @@ services:
       POSTGRES_EMBEDDED: "false"
       POSTGRES_URL: jdbc:postgresql://db:5432/ctfp
       POSTGRES_USER: ctfp
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ctfp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to 32+ random characters}
       # Links in emails point at the frontend.
       PUBLIC_URL: ${ORIGIN:-http://localhost:3000}
@@ -31,6 +31,7 @@ services:
     ports:
       - '127.0.0.1:8080:8080' # frontend reaches the api over the compose network
     restart: unless-stopped
+    cpus: 2
     mem_limit: 1g
     pids_limit: 512
     # Writes only to /data (volume) and /tmp; no Linux capabilities, no privilege gain through setuid binaries.
@@ -40,15 +41,20 @@ services:
     security_opt: [no-new-privileges:true]
 
   db:
-    image: docker.io/postgres:18-alpine
+    image: docker.io/postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     volumes:
       - db-data:/var/lib/postgresql
     environment:
       POSTGRES_DB: ctfp
       POSTGRES_USER: ctfp
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ctfp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
     restart: unless-stopped
+    cpus: 2
+    mem_limit: 1g
     pids_limit: 256
+    # Writes only to its data volume, the socket dir and /tmp.
+    read_only: true
+    tmpfs: [/tmp, /run/postgresql]
     # The entrypoint starts as root, fixes data dir ownership and drops to the postgres user: those capabilities only.
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
@@ -82,8 +88,9 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_SERVICE_NAME: ctfp-frontend
     ports:
-      - '0.0.0.0:3000:3000'
+      - '127.0.0.1:3000:3000' # expose publicly through a TLS reverse proxy
     restart: unless-stopped
+    cpus: 1
     mem_limit: 512m
     pids_limit: 256
     read_only: true
@@ -92,11 +99,15 @@ services:
     security_opt: [no-new-privileges:true]
 
   redis:
-    image: docker.io/redis:8-alpine
+    image: docker.io/redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     volumes:
       - redis-data:/data
     restart: unless-stopped
+    cpus: 0.5
+    mem_limit: 256m
     pids_limit: 128
+    read_only: true
+    tmpfs: [/tmp]
     cap_drop: [ALL]
     cap_add: [CHOWN, SETGID, SETUID]
     security_opt: [no-new-privileges:true]

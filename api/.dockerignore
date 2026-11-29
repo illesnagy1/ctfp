@@ -7,3 +7,6 @@ Containerfile
 .containerignore
 **/.env
 **/.env.*
+.git
+node_modules
+dist

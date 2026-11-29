@@ -1,7 +1,9 @@
 # Stage 1: Build Application
 FROM docker.io/eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /src
-COPY . .
+COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
+COPY gradle gradle
+COPY src src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew buildFatJar --no-daemon
 RUN mkdir /data
 
@@ -15,4 +17,7 @@ ENV UPLOADS_DIR=/data/uploads
 ENV LOG_FORMAT=JSON
 VOLUME /data
 ENV JDK_JAVA_OPTIONS="-XX:+UseCompactObjectHeaders -XX:+UseG1GC -XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+USER 65532:65532
+# Distroless has no shell or HTTP client; probe GET /readyz from the orchestrator instead.
+HEALTHCHECK NONE
 ENTRYPOINT ["/usr/bin/java","-jar","/app/api.jar"]

@@ -13,7 +13,11 @@ RUN bun install --frozen-lockfile --production
 FROM base AS build
 ARG ORIGIN
 COPY --from=install /temp/dev/node_modules node_modules
-COPY . .
+COPY package.json vite.config.ts tsconfig.json ./
+COPY project.inlang project.inlang
+COPY messages messages
+COPY static static
+COPY src src
 RUN bun run build
 
 FROM base AS release
