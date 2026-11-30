@@ -55,7 +55,7 @@ class SubmissionRoutesTest {
             "/v1/challenges",
             admin,
             """{"title":"$title","description":null,"isVisible":$isVisible,""" +
-                """"publishAt":"2026-01-01T00:00:00Z","maxAttempts":$maxAttempts,"categories":[],"timeLimit":0}""",
+                """"publishAt":"2026-01-01T00:00:00Z","maxAttempts":$maxAttempts,"categories":[],"timeLimit":0,$SCORING}""",
         )
         val all = client.get("/v1/challenges") { bearerAuth(admin) }.bodyAsText()
         val id = Json.decodeFromString<List<ChallengeResponse>>(all).single { it.title == title }.id
@@ -81,7 +81,7 @@ class SubmissionRoutesTest {
             val guesser = register("race-guesser")
 
             // Patterns are unique across challenges.
-            fun flag(name: String) = """{"pattern":"flag\\{$name\\}","baseValue":100,"isCaseSensitive":true}"""
+            fun flag(name: String) = """{"pattern":"flag{$name}","isCaseSensitive":true}"""
             val solveId = challengeWithFlag(admin, "race-solve", flag("race"))
             val limitId = challengeWithFlag(admin, "race-limit", flag("race-limit"), maxAttempts = 3)
 
@@ -116,7 +116,7 @@ class SubmissionRoutesTest {
             startApplication()
             val admin = registerAdmin("submit-admin")
             val player = register("submit-player")
-            val id = challengeWithFlag(admin, "solvable", """{"pattern":"flag\\{right\\}","baseValue":100,"isCaseSensitive":false}""")
+            val id = challengeWithFlag(admin, "solvable", """{"pattern":"flag{right}","isCaseSensitive":false}""")
 
             assertEquals(HttpStatusCode.Unauthorized, submit(id, null, "flag{right}").status)
             assertEquals(SubmissionResult(correct = false), submit(id, player, "flag{wrong}").result())
@@ -134,7 +134,7 @@ class SubmissionRoutesTest {
             startApplication()
             val admin = registerAdmin("attempts-admin")
             val player = register("attempts-player")
-            val id = challengeWithFlag(admin, "limited", """{"pattern":"secret","baseValue":10}""", maxAttempts = 2)
+            val id = challengeWithFlag(admin, "limited", """{"pattern":"secret"}""", maxAttempts = 2)
 
             assertEquals(SubmissionResult(correct = false, attemptsLeft = 1), submit(id, player, "nope").result())
             assertEquals(SubmissionResult(correct = false, attemptsLeft = 0), submit(id, player, "nope").result())
@@ -150,7 +150,7 @@ class SubmissionRoutesTest {
             startApplication()
             val admin = registerAdmin("hidden-submit-admin")
             val player = register("hidden-submit-player")
-            val id = challengeWithFlag(admin, "hidden-solvable", """{"pattern":"x","baseValue":1}""", isVisible = false)
+            val id = challengeWithFlag(admin, "hidden-solvable", """{"pattern":"x"}""", isVisible = false)
 
             assertEquals(HttpStatusCode.NotFound, submit(id, player, "x").status)
             // Admins can try their own hidden challenges.
@@ -164,7 +164,7 @@ class SubmissionRoutesTest {
             startApplication()
             val admin = registerAdmin("reject-admin")
             val player = register("reject-player")
-            val id = challengeWithFlag(admin, "rejecting", """{"pattern":"flag","baseValue":100,"isCaseSensitive":false}""")
+            val id = challengeWithFlag(admin, "rejecting", """{"pattern":"flag","isCaseSensitive":false}""")
 
             assertEquals(HttpStatusCode.BadRequest, submit(id, player, "   ").status)
             val tooLong = submit(id, player, "x".repeat(Limits.SUBMITTED_FLAG_MAX + 1))
@@ -185,7 +185,7 @@ class SubmissionRoutesTest {
             val admin = registerAdmin("origin-admin")
             val player = register("origin-player")
             val other = register("origin-other")
-            val id = challengeWithFlag(admin, "origin", """{"pattern":"flag\\{origin\\}","baseValue":1}""")
+            val id = challengeWithFlag(admin, "origin", """{"pattern":"flag{origin}"}""")
 
             client.post("/v1/challenges/$id/submissions") {
                 bearerAuth(player)

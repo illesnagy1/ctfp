@@ -2,8 +2,25 @@ package com.ctfp.dto
 
 import com.ctfp.domain.dao.ChallengeDAO
 import io.ktor.openapi.JsonSchema
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
+
+/** How a challenge's value drops as more players solve it; stored lowercase in `challenge.decay_fun`. */
+@Serializable
+enum class DecayFunction {
+    @SerialName("static")
+    STATIC,
+
+    @SerialName("linear")
+    LINEAR,
+
+    @SerialName("logarithmic")
+    LOGARITHMIC,
+
+    @SerialName("parabolic")
+    PARABOLIC,
+}
 
 @Serializable
 data class ChallengeRequest(
@@ -21,6 +38,16 @@ data class ChallengeRequest(
     @JsonSchema.Description("Seconds to solve after starting; 0 means no limit.")
     @JsonSchema.Minimum(0.0)
     val timeLimit: Int,
+    @JsonSchema.Description("Points before any decay")
+    @JsonSchema.Minimum(0.0)
+    val baseValue: Int,
+    @JsonSchema.Description("How fast the value drops with solves; required unless decayFun is static.")
+    @JsonSchema.Minimum(0.0)
+    val decayValue: Int? = null,
+    @JsonSchema.Description("The value never drops below this; at most baseValue. Required unless decayFun is static.")
+    @JsonSchema.Minimum(0.0)
+    val minValue: Int? = null,
+    val decayFun: DecayFunction = DecayFunction.STATIC,
 )
 
 @Serializable
@@ -33,9 +60,13 @@ data class ChallengeResponse(
     val maxAttempts: Int,
     val categories: List<String>,
     val timeLimit: Int,
+    val baseValue: Int,
+    val decayValue: Int?,
+    val minValue: Int?,
+    val decayFun: DecayFunction,
     val createdAt: Instant,
     val updatedAt: Instant,
-    @JsonSchema.Description("Points each solver gets now: the best current value of its flags, which decays as more players solve it.")
+    @JsonSchema.Description("Points each solver gets now; decays from baseValue as more players solve it.")
     val value: Int = 0,
     @JsonSchema.Description("Ranked players who solved it; hidden, banned and admin accounts don't count.")
     val solves: Int = 0,
@@ -57,6 +88,10 @@ fun ChallengeDAO.apply(dto: ChallengeRequest) {
     maxAttempts = dto.maxAttempts
     categories = dto.categories
     timeLimit = dto.timeLimit
+    baseValue = dto.baseValue
+    decayValue = dto.decayValue
+    minValue = dto.minValue
+    decayFun = dto.decayFun.name.lowercase()
 }
 
 fun ChallengeDAO.toDto() =
@@ -69,6 +104,10 @@ fun ChallengeDAO.toDto() =
         maxAttempts = maxAttempts,
         categories = categories,
         timeLimit = timeLimit,
+        baseValue = baseValue,
+        decayValue = decayValue,
+        minValue = minValue,
+        decayFun = DecayFunction.valueOf(decayFun.uppercase()),
         createdAt = createdAt,
         updatedAt = updatedAt,
     )

@@ -145,6 +145,7 @@ class SubmissionService(
         }
 
     private fun FlagDAO.matches(submitted: String): Boolean {
+        if (!isRegex) return submitted.equals(pattern, ignoreCase = !isCaseSensitive)
         val options = if (isCaseSensitive) emptySet() else setOf(RegexOption.IGNORE_CASE)
         // Patterns are checked when saved; a broken one just never matches, nor does one that backtracks too long.
         val input = Deadline(submitted, System.nanoTime() + MATCH_TIMEOUT.inWholeNanoseconds)

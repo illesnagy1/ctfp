@@ -11,11 +11,14 @@
   import * as Form from '#lib/components/ui/form/index.js';
   import { Input } from '#lib/components/ui/input/index.js';
   import { MarkdownEditor } from '#lib/components/ui/markdown-editor/index.js';
+  import * as Select from '#lib/components/ui/select/index.js';
   import { TagsInput } from '#lib/components/ui/tags-input/index.js';
   import { m } from '#lib/paraglide/messages.js';
   import { getLocale } from '#lib/paraglide/runtime.js';
-  import { createChallengeSchema } from '#lib/schemas/challenge.js';
+  import { createChallengeSchema, decayFunctions } from '#lib/schemas/challenge.js';
   import { duration } from '#lib/time.js';
+
+  import { decayLabel } from './scoring-labels.js';
 
   let {
     data,
@@ -153,6 +156,53 @@
             <Form.FieldErrors />
           </Form.Field>
           <p class="col-span-2 -mt-2 text-xs text-muted-foreground">{m.challenges_field_limit_hint()}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <Form.Field {form} name="baseValue">
+            <Form.Control>
+              {#snippet children({ props })}
+                <Form.Label>{m.challenges_field_value()}</Form.Label>
+                <Input {...props} type="number" min={0} step={1} bind:value={$formData.baseValue} />
+              {/snippet}
+            </Form.Control>
+            <Form.FieldErrors />
+          </Form.Field>
+          <Form.Field {form} name="decayFun">
+            <Form.Control>
+              {#snippet children({ props })}
+                <Form.Label>{m.challenges_field_decay()}</Form.Label>
+                <Select.Root type="single" bind:value={$formData.decayFun} allowDeselect={false}>
+                  <Select.Trigger {...props} class="w-full">{decayLabel($formData.decayFun)}</Select.Trigger>
+                  <Select.Content>
+                    {#each decayFunctions as decay (decay)}
+                      <Select.Item value={decay} label={decayLabel(decay)} />
+                    {/each}
+                  </Select.Content>
+                </Select.Root>
+              {/snippet}
+            </Form.Control>
+            <Form.FieldErrors />
+          </Form.Field>
+          {#if $formData.decayFun !== 'static'}
+            <Form.Field {form} name="decayValue">
+              <Form.Control>
+                {#snippet children({ props })}
+                  <Form.Label>{m.challenges_field_decay_value()}</Form.Label>
+                  <Input {...props} type="number" min={0} step={1} bind:value={$formData.decayValue} />
+                {/snippet}
+              </Form.Control>
+              <Form.FieldErrors />
+            </Form.Field>
+            <Form.Field {form} name="minValue">
+              <Form.Control>
+                {#snippet children({ props })}
+                  <Form.Label>{m.challenges_field_min_value()}</Form.Label>
+                  <Input {...props} type="number" min={0} step={1} bind:value={$formData.minValue} />
+                {/snippet}
+              </Form.Control>
+              <Form.FieldErrors />
+            </Form.Field>
+          {/if}
         </div>
         <Form.Field {form} name="isVisible">
           <Form.Control>

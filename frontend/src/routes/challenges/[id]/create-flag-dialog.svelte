@@ -9,11 +9,8 @@
   import * as Dialog from '#lib/components/ui/dialog/index.js';
   import * as Form from '#lib/components/ui/form/index.js';
   import { Input } from '#lib/components/ui/input/index.js';
-  import * as Select from '#lib/components/ui/select/index.js';
   import { m } from '#lib/paraglide/messages.js';
-  import { createFlagSchema, decayFunctions } from '#lib/schemas/flag.js';
-
-  import { decayLabel } from './flag-labels.js';
+  import { createFlagSchema } from '#lib/schemas/flag.js';
 
   let { data }: { data: SuperValidated<Infer<typeof createFlagSchema>> } = $props();
 
@@ -26,7 +23,7 @@
     // JSON keeps the numbers, the checkbox and the select typed; the dialog needs JavaScript anyway.
     dataType: 'json',
     onUpdate({ form: result, result: { type } }) {
-      // Field errors (e.g. an invalid pattern) show inline; the rest as a toast. Stays open either way.
+      // Field errors (e.g. an invalid regular expression) show inline; the rest as a toast. Stays open either way.
       if (result.message) toast.error(result.message);
       else if (type === 'success') {
         toast.success(m.challenge_flags_created());
@@ -66,12 +63,14 @@
               bind:value={$formData.pattern}
               autocomplete="off"
               spellcheck={false}
-              placeholder={'flag\\{[a-z0-9_]+\\}'}
+              placeholder={$formData.isRegex ? 'flag\\{[a-z0-9_]+\\}' : 'flag{secret}'}
             />
           {/snippet}
         </Form.Control>
         <Form.Description>
-          {m.challenge_flags_field_pattern_hint({ example: 'flag\\{secret\\}', literal: 'flag{secret}' })}
+          {$formData.isRegex
+            ? m.challenge_flags_field_pattern_hint_regex({ example: 'flag\\{secret\\}', literal: 'flag{secret}' })
+            : m.challenge_flags_field_pattern_hint({ example: 'flag{secret}' })}
         </Form.Description>
         <Form.FieldErrors />
       </Form.Field>
@@ -85,53 +84,16 @@
           {/snippet}
         </Form.Control>
       </Form.Field>
-      <div class="grid grid-cols-2 gap-4">
-        <Form.Field {form} name="baseValue">
-          <Form.Control>
-            {#snippet children({ props })}
-              <Form.Label>{m.challenge_flags_field_value()}</Form.Label>
-              <Input {...props} type="number" min={0} step={1} bind:value={$formData.baseValue} />
-            {/snippet}
-          </Form.Control>
-          <Form.FieldErrors />
-        </Form.Field>
-        <Form.Field {form} name="decayFun">
-          <Form.Control>
-            {#snippet children({ props })}
-              <Form.Label>{m.challenge_flags_field_decay()}</Form.Label>
-              <Select.Root type="single" bind:value={$formData.decayFun} allowDeselect={false}>
-                <Select.Trigger {...props} class="w-full">{decayLabel($formData.decayFun)}</Select.Trigger>
-                <Select.Content>
-                  {#each decayFunctions as decay (decay)}
-                    <Select.Item value={decay} label={decayLabel(decay)} />
-                  {/each}
-                </Select.Content>
-              </Select.Root>
-            {/snippet}
-          </Form.Control>
-          <Form.FieldErrors />
-        </Form.Field>
-        {#if $formData.decayFun !== 'static'}
-          <Form.Field {form} name="decayValue">
-            <Form.Control>
-              {#snippet children({ props })}
-                <Form.Label>{m.challenge_flags_field_decay_value()}</Form.Label>
-                <Input {...props} type="number" min={0} step={1} bind:value={$formData.decayValue} />
-              {/snippet}
-            </Form.Control>
-            <Form.FieldErrors />
-          </Form.Field>
-          <Form.Field {form} name="minValue">
-            <Form.Control>
-              {#snippet children({ props })}
-                <Form.Label>{m.challenge_flags_field_min_value()}</Form.Label>
-                <Input {...props} type="number" min={0} step={1} bind:value={$formData.minValue} />
-              {/snippet}
-            </Form.Control>
-            <Form.FieldErrors />
-          </Form.Field>
-        {/if}
-      </div>
+      <Form.Field {form} name="isRegex">
+        <Form.Control>
+          {#snippet children({ props })}
+            <div class="flex items-center gap-2">
+              <Checkbox {...props} bind:checked={$formData.isRegex} />
+              <Form.Label>{m.challenge_flags_field_regex()}</Form.Label>
+            </div>
+          {/snippet}
+        </Form.Control>
+      </Form.Field>
       <Dialog.Footer>
         <Dialog.Close>
           {#snippet child({ props })}

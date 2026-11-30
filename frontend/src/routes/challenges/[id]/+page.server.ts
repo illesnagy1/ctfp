@@ -102,14 +102,8 @@ export const actions: Actions = {
     const form = await superValidate(event, zod4(createFlagSchema));
     if (!form.valid) return fail(status.BAD_REQUEST, { form });
 
-    const { decayFun, decayValue, minValue, ...flag } = form.data;
-    const decays = decayFun !== 'static';
     const { error: apiError, response } = await call(
-      createFlag({
-        client: apiClient(event),
-        path: { id: event.params.id },
-        body: { ...flag, decayFun, decayValue: decays ? decayValue : null, minValue: decays ? minValue : null },
-      }),
+      createFlag({ client: apiClient(event), path: { id: event.params.id }, body: form.data }),
     );
     // Patterns are unique across all challenges.
     if (response.status === status.CONFLICT) return setError(form, 'pattern', m.validation_flag_taken());

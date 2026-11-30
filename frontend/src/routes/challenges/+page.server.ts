@@ -40,10 +40,16 @@ export const actions: Actions = {
     const form = await superValidate(event, zod4(createChallengeSchema));
     if (!form.valid) return fail(status.BAD_REQUEST, { form });
 
-    const { description, ...challenge } = form.data;
-    const { error: apiError, response } = await call(
-      createChallenge({ client: apiClient(event), body: { ...challenge, description: description || null } }),
-    );
+    const { description, decayFun, decayValue, minValue, ...challenge } = form.data;
+    const decays = decayFun !== 'static';
+    const body = {
+      ...challenge,
+      description: description || null,
+      decayFun,
+      decayValue: decays ? decayValue : null,
+      minValue: decays ? minValue : null,
+    };
+    const { error: apiError, response } = await call(createChallenge({ client: apiClient(event), body }));
     // Titles are unique, so a conflict can only be the title.
     if (response.status === status.CONFLICT) return setError(form, 'title', m.validation_title_taken());
     if (!response.ok) return apiFormError(form, response, apiError, 'Creating challenge');

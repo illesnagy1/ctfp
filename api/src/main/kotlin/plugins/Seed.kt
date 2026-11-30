@@ -31,6 +31,7 @@ private const val SEED_CODE_MAX_USES = 10
  * (`KTOR_DEVELOPMENT=true`, as `mise run dev:api` sets) and only when `seed` is on. Goes through the
  * services, so the data passes the same validation as the api.
  */
+@Suppress("LongMethod") // a flat list of sample data, clearer in one place than split up
 suspend fun Application.configureSeed() {
     if (!developmentMode ||
         !environment.config
@@ -80,33 +81,58 @@ suspend fun Application.configureSeed() {
         title: String,
         category: String,
         flag: FlagRequest,
+        baseValue: Int,
         isVisible: Boolean = true,
         publishAt: kotlin.time.Instant = now - 1.days,
         maxAttempts: Int = 0,
+        decayFun: DecayFunction = DecayFunction.STATIC,
+        decayValue: Int? = null,
+        minValue: Int? = null,
     ): Int {
         val id =
             challenges.create(
-                ChallengeRequest(title, "Sample **$category** challenge.", isVisible, publishAt, maxAttempts, listOf(category), 0),
+                ChallengeRequest(
+                    title = title,
+                    description = "Sample **$category** challenge.",
+                    isVisible = isVisible,
+                    publishAt = publishAt,
+                    maxAttempts = maxAttempts,
+                    categories = listOf(category),
+                    timeLimit = 0,
+                    baseValue = baseValue,
+                    decayValue = decayValue,
+                    minValue = minValue,
+                    decayFun = decayFun,
+                ),
             )
         flags.create(id, flag)
         return id
     }
-    val warmup = challenge("Warmup", "misc", FlagRequest("ctfp\\{welcome\\}", isCaseSensitive = false, baseValue = 50))
+    val warmup = challenge("Warmup", "misc", FlagRequest("ctfp{welcome}", isCaseSensitive = false), baseValue = 50)
     val sqli =
         challenge(
             "Login Bypass",
             "web",
-            FlagRequest("ctfp\\{or_1=1\\}", baseValue = 300, decayValue = 50, minValue = 100, decayFun = DecayFunction.LINEAR),
+            FlagRequest("ctfp{or_1=1}"),
+            baseValue = 300,
+            decayFun = DecayFunction.LINEAR,
+            decayValue = 50,
+            minValue = 100,
         )
     val crypto =
         challenge(
             "Caesar's Secret",
             "crypto",
-            FlagRequest("ctfp\\{rot13\\}", baseValue = 200, decayValue = 40, minValue = 50, decayFun = DecayFunction.LOGARITHMIC),
+            // A regex, to show both kinds: ctfp{rot13} or ctfp{rot-13}, in any case.
+            FlagRequest("ctfp\\{rot-?13\\}", isCaseSensitive = false, isRegex = true),
+            baseValue = 200,
+            decayFun = DecayFunction.LOGARITHMIC,
+            decayValue = 40,
+            minValue = 50,
             maxAttempts = 5,
         )
-    challenge("Draft", "pwn", FlagRequest("ctfp\\{draft\\}", baseValue = 500), isVisible = false)
-    challenge("Coming Soon", "rev", FlagRequest("ctfp\\{later\\}", baseValue = 400), publishAt = now + 7.days)
+    challenge("Draft", "pwn", FlagRequest("ctfp{draft}"), baseValue = 500, isVisible = false)
+    challenge("Coming Soon", "rev", FlagRequest("ctfp{later}"), baseValue = 400, publishAt = now + 7.days)
 
     for ((player, solved) in listOf(alice to listOf(warmup, sqli, crypto), bob to listOf(warmup, sqli), carol to listOf(warmup))) {
         submissions.submit(player, crypto, "ctfp{wrong}", isAdmin = false)

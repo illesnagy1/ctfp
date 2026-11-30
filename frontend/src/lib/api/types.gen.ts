@@ -16,10 +16,14 @@ export type ChallengeResponse = {
   maxAttempts: number;
   categories: Array<string>;
   timeLimit: number;
+  baseValue: number;
+  decayValue?: number | null;
+  minValue?: number | null;
+  decayFun: 'static' | 'linear' | 'logarithmic' | 'parabolic';
   createdAt: string;
   updatedAt: string;
   /**
-   * Points each solver gets now: the best current value of its flags, which decays as more players solve it.
+   * Points each solver gets now; decays from baseValue as more players solve it.
    */
   value?: number;
   /**
@@ -98,6 +102,19 @@ export type ChallengeRequest = {
    * Seconds to solve after starting; 0 means no limit.
    */
   timeLimit: number;
+  /**
+   * Points before any decay
+   */
+  baseValue: number;
+  /**
+   * How fast the value drops with solves; required unless decayFun is static.
+   */
+  decayValue?: number | null;
+  /**
+   * The value never drops below this; at most baseValue. Required unless decayFun is static.
+   */
+  minValue?: number | null;
+  decayFun?: 'static' | 'linear' | 'logarithmic' | 'parabolic';
 };
 
 /**
@@ -195,10 +212,7 @@ export type FlagResponse = {
   challengeId: number;
   pattern: string;
   isCaseSensitive: boolean;
-  baseValue: number;
-  decayValue?: number | null;
-  minValue?: number | null;
-  decayFun: 'static' | 'linear' | 'logarithmic' | 'parabolic';
+  isRegex: boolean;
   sortOrder: number;
   createdAt: string;
 };
@@ -208,23 +222,11 @@ export type FlagResponse = {
  */
 export type FlagRequest = {
   /**
-   * Regular expression (Java syntax) a whole submission must match.
+   * The flag itself, or a regular expression (Java syntax) a whole submission must match if isRegex.
    */
   pattern: string;
   isCaseSensitive?: boolean;
-  /**
-   * Points before any decay
-   */
-  baseValue: number;
-  /**
-   * How fast the value drops with solves; required unless decayFun is static.
-   */
-  decayValue?: number | null;
-  /**
-   * The value never drops below this; at most baseValue. Required unless decayFun is static.
-   */
-  minValue?: number | null;
-  decayFun?: 'static' | 'linear' | 'logarithmic' | 'parabolic';
+  isRegex?: boolean;
   sortOrder?: number;
 };
 

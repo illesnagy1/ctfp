@@ -80,7 +80,7 @@ class RateLimitTest {
             val admin = registerAdmin("limit-admin")
             val first = register("limit-first")
             val second = register("limit-second")
-            val id = challengeWithFlag(admin, "limited-submissions", """{"pattern":"limited-flag","baseValue":1}""")
+            val id = challengeWithFlag(admin, "limited-submissions", """{"pattern":"limited-flag"}""")
 
             suspend fun submit(token: String) = call(HttpMethod.Post, "/v1/challenges/$id/submissions", token, """{"flag":"nope"}""").status
 

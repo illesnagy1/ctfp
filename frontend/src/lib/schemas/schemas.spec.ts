@@ -91,6 +91,13 @@ describe('createChallengeSchema', () => {
     const { data } = await superValidate(zod4(createChallengeSchema));
     expect(Object.values(data)).not.toContain(undefined);
     expect(data.categories).toEqual([]);
+    expect(data).toMatchObject({ baseValue: 100, decayFun: 'static' });
+  });
+
+  it('only checks the minimum against the value when the value decays', () => {
+    const scoring = { ...valid, baseValue: 50, decayValue: 5, minValue: 80 };
+    expect(createChallengeSchema.safeParse({ ...scoring, decayFun: 'static' }).success).toBe(true);
+    expect(issuePaths(createChallengeSchema.safeParse({ ...scoring, decayFun: 'linear' }))).toEqual(['minValue']);
   });
 
   it('trims the title and drops duplicate categories', () => {
@@ -129,13 +136,7 @@ describe('action payloads', () => {
 describe('createFlagSchema', () => {
   it('has superforms defaults for every field', async () => {
     const { data } = await superValidate(zod4(createFlagSchema));
-    expect(data).toMatchObject({ pattern: '', isCaseSensitive: true, baseValue: 100, decayFun: 'static' });
-  });
-
-  it('only checks the minimum against the value when the value decays', () => {
-    const flag = { pattern: 'x', isCaseSensitive: true, baseValue: 50, decayValue: 5, minValue: 80 };
-    expect(createFlagSchema.safeParse({ ...flag, decayFun: 'static' }).success).toBe(true);
-    expect(issuePaths(createFlagSchema.safeParse({ ...flag, decayFun: 'linear' }))).toEqual(['minValue']);
+    expect(data).toEqual({ pattern: '', isCaseSensitive: true, isRegex: false });
   });
 });
 

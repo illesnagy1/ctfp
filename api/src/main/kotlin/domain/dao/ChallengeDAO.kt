@@ -20,6 +20,10 @@ class ChallengeDAO(
     var maxAttempts by ChallengeTable.maxAttempts
     var categories by ChallengeTable.categories
     var timeLimit by ChallengeTable.timeLimit
+    var baseValue by ChallengeTable.baseValue
+    var decayValue by ChallengeTable.decayValue
+    var minValue by ChallengeTable.minValue
+    var decayFun by ChallengeTable.decayFun
     var createdAt by ChallengeTable.createdAt
     var updatedAt by ChallengeTable.updatedAt
 

@@ -13,7 +13,6 @@
   import type { createFlagSchema } from '#lib/schemas/flag.js';
 
   import CreateFlagDialog from './create-flag-dialog.svelte';
-  import { flagValueLabel } from './flag-labels.js';
 
   /** Admins only: the flags are the answers. */
   let { flags, createForm }: { flags: FlagResponse[]; createForm: SuperValidated<Infer<typeof createFlagSchema>> } =
@@ -49,12 +48,14 @@
         <li class="flex items-center gap-3 p-3 text-sm">
           <div class="flex min-w-0 flex-1 flex-col gap-1">
             <code class="truncate font-medium" title={flag.pattern}>{flag.pattern}</code>
-            <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span>{flagValueLabel(flag)}</span>
-              {#if !flag.isCaseSensitive}
-                <Badge variant="outline">{m.challenge_flags_case_insensitive()}</Badge>
-              {/if}
-            </div>
+            {#if flag.isRegex || !flag.isCaseSensitive}
+              <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                {#if flag.isRegex}<Badge variant="outline">{m.challenge_flags_regex()}</Badge>{/if}
+                {#if !flag.isCaseSensitive}
+                  <Badge variant="outline">{m.challenge_flags_case_insensitive()}</Badge>
+                {/if}
+              </div>
+            {/if}
           </div>
           <Button
             variant="ghost"

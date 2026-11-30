@@ -39,6 +39,7 @@ suspend fun ApplicationTestBuilder.challengeWithFlag(
     title: String,
     flag: String,
     maxAttempts: Int = 0,
+    scoring: String = SCORING,
 ): Int {
     val created =
         call(
@@ -46,7 +47,7 @@ suspend fun ApplicationTestBuilder.challengeWithFlag(
             "/v1/challenges",
             admin,
             """{"title":"$title","description":null,"publishAt":"2026-01-01T00:00:00Z","maxAttempts":$maxAttempts,""" +
-                """"categories":[],"timeLimit":0}""",
+                """"categories":[],"timeLimit":0,$scoring}""",
         )
     check(created.status.value == 201) { "creating $title: ${created.status}" }
     val id = challengeId(title)
@@ -54,6 +55,9 @@ suspend fun ApplicationTestBuilder.challengeWithFlag(
     check(flagged.status.value == 201) { "flag for $title: ${flagged.status}" }
     return id
 }
+
+/** A challenge's scoring fields, for its JSON body: a static 100 points. */
+const val SCORING = """"baseValue":100"""
 
 suspend fun challengeId(title: String): Int =
     withTransaction {

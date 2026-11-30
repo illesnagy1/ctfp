@@ -46,7 +46,7 @@ class FileRoutesTest {
             contentType(ContentType.Application.Json)
             setBody(
                 """{"title":"$title","description":null,"isVisible":$isVisible,""" +
-                    """"publishAt":"2026-01-01T00:00:00Z","maxAttempts":0,"categories":[],"timeLimit":0}""",
+                    """"publishAt":"2026-01-01T00:00:00Z","maxAttempts":0,"categories":[],"timeLimit":0,$SCORING}""",
             )
         }
         val all = client.get("/v1/challenges") { bearerAuth(admin) }.bodyAsText()

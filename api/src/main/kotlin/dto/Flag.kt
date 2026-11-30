@@ -2,44 +2,18 @@ package com.ctfp.dto
 
 import com.ctfp.domain.dao.FlagDAO
 import io.ktor.openapi.JsonSchema
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
-/** How a flag's value drops as more teams solve it; stored lowercase in `flag.decay_fun`. */
-@Serializable
-enum class DecayFunction {
-    @SerialName("static")
-    STATIC,
-
-    @SerialName("linear")
-    LINEAR,
-
-    @SerialName("logarithmic")
-    LOGARITHMIC,
-
-    @SerialName("parabolic")
-    PARABOLIC,
-}
-
-/** A flag of the challenge in the path. */
+/** An accepted answer of the challenge in the path; any one of a challenge's flags solves it. */
 @Serializable
 data class FlagRequest(
-    @JsonSchema.Description("Regular expression (Java syntax) a whole submission must match.")
+    @JsonSchema.Description("The flag itself, or a regular expression (Java syntax) a whole submission must match if isRegex.")
     @JsonSchema.MinLength(1)
     @JsonSchema.MaxLength(Limits.FLAG_PATTERN_MAX)
     val pattern: String,
     val isCaseSensitive: Boolean = true,
-    @JsonSchema.Description("Points before any decay")
-    @JsonSchema.Minimum(0.0)
-    val baseValue: Int,
-    @JsonSchema.Description("How fast the value drops with solves; required unless decayFun is static.")
-    @JsonSchema.Minimum(0.0)
-    val decayValue: Int? = null,
-    @JsonSchema.Description("The value never drops below this; at most baseValue. Required unless decayFun is static.")
-    @JsonSchema.Minimum(0.0)
-    val minValue: Int? = null,
-    val decayFun: DecayFunction = DecayFunction.STATIC,
+    val isRegex: Boolean = false,
     val sortOrder: Int = 1,
 )
 
@@ -49,10 +23,7 @@ data class FlagResponse(
     val challengeId: Int,
     val pattern: String,
     val isCaseSensitive: Boolean,
-    val baseValue: Int,
-    val decayValue: Int?,
-    val minValue: Int?,
-    val decayFun: DecayFunction,
+    val isRegex: Boolean,
     val sortOrder: Int,
     val createdAt: Instant,
 )
@@ -61,10 +32,7 @@ data class FlagResponse(
 fun FlagDAO.apply(dto: FlagRequest) {
     pattern = dto.pattern
     isCaseSensitive = dto.isCaseSensitive
-    baseValue = dto.baseValue
-    decayValue = dto.decayValue
-    minValue = dto.minValue
-    decayFun = dto.decayFun.name.lowercase()
+    isRegex = dto.isRegex
     sortOrder = dto.sortOrder
 }
 
@@ -74,10 +42,7 @@ fun FlagDAO.toDto() =
         challengeId = challenge.id.value,
         pattern = pattern,
         isCaseSensitive = isCaseSensitive,
-        baseValue = baseValue,
-        decayValue = decayValue,
-        minValue = minValue,
-        decayFun = DecayFunction.valueOf(decayFun.uppercase()),
+        isRegex = isRegex,
         sortOrder = sortOrder,
         createdAt = createdAt,
     )

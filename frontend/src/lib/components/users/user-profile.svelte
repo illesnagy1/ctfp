@@ -44,7 +44,9 @@
   <Card.Content>
     <dl class="grid grid-cols-label-value gap-x-6 gap-y-2 text-sm">
       <dt class="text-muted-foreground">{m.scoreboard_rank()}</dt>
-      <dd>{standing ? m.user_profile_rank({ rank: standing.rank, total: standing.total }) : m.user_profile_unranked()}</dd>
+      <dd>
+        {standing ? m.user_profile_rank({ rank: standing.rank, total: standing.total }) : m.user_profile_unranked()}
+      </dd>
       {#if standing}
         <dt class="text-muted-foreground">{m.scoreboard_points()}</dt>
         <dd>{standing.points}</dd>

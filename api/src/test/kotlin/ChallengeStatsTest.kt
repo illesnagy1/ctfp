@@ -35,8 +35,9 @@ class ChallengeStatsTest {
                 challengeWithFlag(
                     admin,
                     "stats-challenge",
-                    """{"pattern":"stats-flag","baseValue":100,"decayFun":"linear","decayValue":10,"minValue":50}""",
+                    """{"pattern":"stats-flag"}""",
                     maxAttempts = 3,
+                    scoring = """"baseValue":100,"decayFun":"linear","decayValue":10,"minValue":50""",
                 )
 
             val fresh = challenge(id, first)

@@ -1,7 +1,7 @@
 package com.ctfp.service
 
 import com.ctfp.config.enum.UserRole
-import com.ctfp.domain.dao.FlagDAO
+import com.ctfp.domain.dao.ChallengeDAO
 import com.ctfp.domain.db.withTransaction
 import com.ctfp.domain.model.SubmissionTable
 import com.ctfp.domain.model.UserTable
@@ -19,9 +19,9 @@ import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 /**
- * Ranks players by points: each solved challenge is worth the current value of the flag that solved it. Values decay
- * with the number of players who solved that flag, for everyone who solved it (dynamic scoring), never below its
- * minimum. Hidden, banned and admin accounts aren't ranked and don't count as solvers.
+ * Ranks players by points: each solved challenge is worth its current value, which decays with the number of players
+ * who solved it, for everyone who solved it (dynamic scoring), never below its minimum. Hidden, banned and admin
+ * accounts aren't ranked and don't count as solvers.
  */
 class ScoreboardService(
     private val settings: () -> Settings = { Settings() },
@@ -40,18 +40,23 @@ class ScoreboardService(
             // One correct submission per player and challenge (later guesses are refused once solved).
             val solves =
                 SubmissionTable
-                    .select(SubmissionTable.userId, SubmissionTable.flagId, SubmissionTable.submittedAt)
+                    .select(SubmissionTable.userId, SubmissionTable.challengeId, SubmissionTable.submittedAt)
                     .where {
                         (SubmissionTable.isCorrect eq true) and
                             (frozenAt?.let { SubmissionTable.submittedAt lessEq it } ?: Op.TRUE)
-                    }.map { Solve(it[SubmissionTable.userId].value, it[SubmissionTable.flagId]?.value, it[SubmissionTable.submittedAt]) }
-                    .filter { it.userId in players }
+                    }.map {
+                        Solve(
+                            it[SubmissionTable.userId].value,
+                            it[SubmissionTable.challengeId].value,
+                            it[SubmissionTable.submittedAt],
+                        )
+                    }.filter { it.userId in players }
 
-            val solversPerFlag = solves.mapNotNull { it.flagId }.groupingBy { it }.eachCount()
+            val solversPerChallenge = solves.groupingBy { it.challengeId }.eachCount()
             val values =
-                FlagDAO
-                    .forIds(solversPerFlag.keys.toList())
-                    .associate { it.id.value to it.value(solversPerFlag.getValue(it.id.value)) }
+                ChallengeDAO
+                    .forIds(solversPerChallenge.keys.toList())
+                    .associate { it.id.value to it.value(solversPerChallenge.getValue(it.id.value)) }
 
             val byPlayer = solves.groupBy { it.userId }
             players
@@ -62,8 +67,7 @@ class ScoreboardService(
                         username = info.first,
                         country = info.second,
                         solves = mine.size,
-                        // A solve whose flag was deleted still counts, but its value is gone.
-                        points = mine.sumOf { solve -> solve.flagId?.let { values[it] } ?: 0 },
+                        points = mine.sumOf { values.getValue(it.challengeId) },
                         lastSolveAt = mine.maxOfOrNull { it.at },
                     )
                 }.sortedWith(
@@ -75,7 +79,7 @@ class ScoreboardService(
 
     private data class Solve(
         val userId: Int,
-        val flagId: Int?,
+        val challengeId: Int,
         val at: Instant,
     )
 
@@ -85,10 +89,10 @@ class ScoreboardService(
             (UserTable.isHidden eq false) and (UserTable.isBanned eq false) and (UserTable.role neq UserRole.ADMIN)
 
         /**
-         * The flag's value once [solvers] players have solved it. The first solver gets the full value; `decayValue`
+         * The challenge's value once [solvers] players have solved it. The first solver gets the full value; `decayValue`
          * scales how fast it drops: per solve (linear), by the log of the solves, or by their square (parabolic).
          */
-        fun FlagDAO.value(solvers: Int): Int {
+        fun ChallengeDAO.value(solvers: Int): Int {
             val decay = decayValue ?: 0
             val after = (solvers - 1).coerceAtLeast(0).toDouble()
             val decayed =

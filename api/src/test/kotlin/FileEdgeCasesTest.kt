@@ -49,7 +49,8 @@ class FileEdgeCasesTest {
             HttpMethod.Post,
             "/v1/challenges",
             admin,
-            """{"title":"$title","description":null,"publishAt":"2026-01-01T00:00:00Z","maxAttempts":0,"categories":[],"timeLimit":0}""",
+            """{"title":"$title","description":null,"publishAt":"2026-01-01T00:00:00Z",""" +
+                """"maxAttempts":0,"categories":[],"timeLimit":0,$SCORING}""",
         )
         return challengeId(title)
     }

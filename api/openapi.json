@@ -6215,6 +6215,8 @@
                     "maxAttempts",
                     "categories",
                     "timeLimit",
+                    "baseValue",
+                    "decayFun",
                     "createdAt",
                     "updatedAt"
                 ],
@@ -6250,6 +6252,30 @@
                     "timeLimit": {
                         "type": "integer"
                     },
+                    "baseValue": {
+                        "type": "integer"
+                    },
+                    "decayValue": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "minValue": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "decayFun": {
+                        "type": "string",
+                        "enum": [
+                            "static",
+                            "linear",
+                            "logarithmic",
+                            "parabolic"
+                        ]
+                    },
                     "createdAt": {
                         "type": "string",
                         "format": "date-time"
@@ -6260,7 +6286,7 @@
                     },
                     "value": {
                         "type": "integer",
-                        "description": "Points each solver gets now: the best current value of its flags, which decays as more players solve it."
+                        "description": "Points each solver gets now; decays from baseValue as more players solve it."
                     },
                     "solves": {
                         "type": "integer",
@@ -6360,7 +6386,8 @@
                     "publishAt",
                     "maxAttempts",
                     "categories",
-                    "timeLimit"
+                    "timeLimit",
+                    "baseValue"
                 ],
                 "properties": {
                     "title": {
@@ -6397,6 +6424,36 @@
                         "type": "integer",
                         "description": "Seconds to solve after starting; 0 means no limit.",
                         "minimum": 0.0
+                    },
+                    "baseValue": {
+                        "type": "integer",
+                        "description": "Points before any decay",
+                        "minimum": 0.0
+                    },
+                    "decayValue": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "How fast the value drops with solves; required unless decayFun is static.",
+                        "minimum": 0.0
+                    },
+                    "minValue": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "The value never drops below this; at most baseValue. Required unless decayFun is static.",
+                        "minimum": 0.0
+                    },
+                    "decayFun": {
+                        "type": "string",
+                        "enum": [
+                            "static",
+                            "linear",
+                            "logarithmic",
+                            "parabolic"
+                        ]
                     }
                 }
             },
@@ -6620,8 +6677,7 @@
                     "challengeId",
                     "pattern",
                     "isCaseSensitive",
-                    "baseValue",
-                    "decayFun",
+                    "isRegex",
                     "sortOrder",
                     "createdAt"
                 ],
@@ -6638,29 +6694,8 @@
                     "isCaseSensitive": {
                         "type": "boolean"
                     },
-                    "baseValue": {
-                        "type": "integer"
-                    },
-                    "decayValue": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
-                    "minValue": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
-                    "decayFun": {
-                        "type": "string",
-                        "enum": [
-                            "static",
-                            "linear",
-                            "logarithmic",
-                            "parabolic"
-                        ]
+                    "isRegex": {
+                        "type": "boolean"
                     },
                     "sortOrder": {
                         "type": "integer"
@@ -6675,48 +6710,20 @@
                 "type": "object",
                 "title": "FlagRequest",
                 "required": [
-                    "pattern",
-                    "baseValue"
+                    "pattern"
                 ],
                 "properties": {
                     "pattern": {
                         "type": "string",
-                        "description": "Regular expression (Java syntax) a whole submission must match.",
+                        "description": "The flag itself, or a regular expression (Java syntax) a whole submission must match if isRegex.",
                         "maxLength": 255,
                         "minLength": 1
                     },
                     "isCaseSensitive": {
                         "type": "boolean"
                     },
-                    "baseValue": {
-                        "type": "integer",
-                        "description": "Points before any decay",
-                        "minimum": 0.0
-                    },
-                    "decayValue": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "description": "How fast the value drops with solves; required unless decayFun is static.",
-                        "minimum": 0.0
-                    },
-                    "minValue": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "description": "The value never drops below this; at most baseValue. Required unless decayFun is static.",
-                        "minimum": 0.0
-                    },
-                    "decayFun": {
-                        "type": "string",
-                        "enum": [
-                            "static",
-                            "linear",
-                            "logarithmic",
-                            "parabolic"
-                        ]
+                    "isRegex": {
+                        "type": "boolean"
                     },
                     "sortOrder": {
                         "type": "integer"

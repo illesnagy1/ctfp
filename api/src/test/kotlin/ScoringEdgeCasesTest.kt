@@ -31,7 +31,7 @@ class ScoringEdgeCasesTest {
             .filter { it.username.startsWith(prefix) }
 
     @Test
-    fun `logarithmic and parabolic flags decay, and only ranked players count`() =
+    fun `logarithmic and parabolic values decay, and only ranked players count`() =
         testApplication {
             configure()
             startApplication()
@@ -40,13 +40,15 @@ class ScoringEdgeCasesTest {
                 challengeWithFlag(
                     admin,
                     "decay-log",
-                    """{"pattern":"decay-log","baseValue":100,"decayFun":"logarithmic","decayValue":10,"minValue":0}""",
+                    """{"pattern":"decay-log"}""",
+                    scoring = """"baseValue":100,"decayFun":"logarithmic","decayValue":10,"minValue":0""",
                 )
             val parabolic =
                 challengeWithFlag(
                     admin,
                     "decay-par",
-                    """{"pattern":"decay-par","baseValue":100,"decayFun":"parabolic","decayValue":10,"minValue":70}""",
+                    """{"pattern":"decay-par"}""",
+                    scoring = """"baseValue":100,"decayFun":"parabolic","decayValue":10,"minValue":70""",
                 )
             val players = listOf("decay-a", "decay-b", "decay-c").map { register(it) }
             val hidden = register("decay-hidden")
@@ -70,12 +72,41 @@ class ScoringEdgeCasesTest {
         }
 
     @Test
-    fun `solves of a deleted flag still count, without points`() =
+    fun `any flag solves the challenge, and solvers of every flag share one decaying value`() =
+        testApplication {
+            configure()
+            startApplication()
+            val admin = registerAdmin("shared-admin")
+            val id =
+                challengeWithFlag(
+                    admin,
+                    "shared-decay",
+                    // A literal flag: the dot and braces aren't regex syntax.
+                    """{"pattern":"shared{a.b}"}""",
+                    scoring = """"baseValue":100,"decayFun":"linear","decayValue":10,"minValue":0""",
+                )
+            assertEquals(
+                HttpStatusCode.Created,
+                call(HttpMethod.Post, "/v1/challenges/$id/flags", admin, """{"pattern":"shared{alt}"}""").status,
+            )
+            val first = register("shared-first")
+            val second = register("shared-second")
+
+            assertEquals(SubmissionResult(correct = false), Json.decodeFromString(submit(id, first, "shared{aXb}").bodyAsText()))
+            assertEquals(SubmissionResult(correct = true), Json.decodeFromString(submit(id, first, "shared{a.b}").bodyAsText()))
+            assertEquals(SubmissionResult(correct = true), Json.decodeFromString(submit(id, second, "shared{alt}").bodyAsText()))
+
+            // Two solvers of the challenge, whichever flag each used: one decay step for both.
+            assertEquals(listOf(90, 90), board("shared-").map { it.points })
+        }
+
+    @Test
+    fun `solves of a deleted flag still count, with the challenge's points`() =
         testApplication {
             configure()
             startApplication()
             val admin = registerAdmin("deleted-flag-admin")
-            val id = challengeWithFlag(admin, "deleted-flag", """{"pattern":"deleted-flag","baseValue":100}""")
+            val id = challengeWithFlag(admin, "deleted-flag", """{"pattern":"deleted-flag"}""")
             val player = register("deleted-flag-player")
             submit(id, player, "deleted-flag")
 
@@ -83,7 +114,7 @@ class ScoringEdgeCasesTest {
 
             val entry = board("deleted-flag-player").single()
             assertEquals(1, entry.solves)
-            assertEquals(0, entry.points)
+            assertEquals(100, entry.points)
         }
 
     @Test
@@ -93,10 +124,15 @@ class ScoringEdgeCasesTest {
             startApplication()
             val admin = registerAdmin("submit-edge-admin")
             val sensitive =
-                challengeWithFlag(admin, "submit-edge-case", """{"pattern":"Submit-Edge","baseValue":1,"isCaseSensitive":true}""")
-            val broken = challengeWithFlag(admin, "submit-edge-broken", """{"pattern":"submit-edge-broken","baseValue":1}""")
+                challengeWithFlag(admin, "submit-edge-case", """{"pattern":"Submit-Edge","isCaseSensitive":true}""")
+            val broken = challengeWithFlag(admin, "submit-edge-broken", """{"pattern":"submit-edge-broken"}""")
             // Patterns are validated when saved, so a broken one can only come from the database.
-            withTransaction { FlagTable.update({ FlagTable.challengeId eq broken }) { it[pattern] = "(" } }
+            withTransaction {
+                FlagTable.update({ FlagTable.challengeId eq broken }) {
+                    it[pattern] = "("
+                    it[isRegex] = true
+                }
+            }
             val player = register("submit-edge-player")
             val deleted = register("submit-edge-deleted")
 

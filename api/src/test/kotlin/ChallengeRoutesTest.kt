@@ -40,7 +40,7 @@ class ChallengeRoutesTest {
         publishAt: String = "2026-01-01T00:00:00Z",
     ) = """
         {"title":"$title","description":null,"isVisible":$isVisible,"publishAt":"$publishAt",
-         "maxAttempts":0,"categories":["web"],"timeLimit":0}
+         "maxAttempts":0,"categories":["web"],"timeLimit":0,$SCORING}
         """.trimIndent()
 
     private suspend fun ApplicationTestBuilder.create(
@@ -170,7 +170,6 @@ class ChallengeRoutesTest {
                         it[challengeId] = id
                         it[pattern] = "flag{cascade}"
                         it[isCaseSensitive] = true
-                        it[baseValue] = 100
                     }
                 val hintId =
                     HintTable.insertAndGetId {

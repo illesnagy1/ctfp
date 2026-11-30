@@ -1,17 +1,16 @@
 package com.ctfp.service
 
 import com.ctfp.domain.dao.ChallengeDAO
-import com.ctfp.domain.dao.FlagDAO
 import com.ctfp.domain.db.withTransaction
 import com.ctfp.domain.model.ChallengeStartTable
 import com.ctfp.domain.model.ChallengeTable
 import com.ctfp.domain.model.FileOwner
 import com.ctfp.domain.model.FileTable
-import com.ctfp.domain.model.FlagTable
 import com.ctfp.domain.model.SubmissionTable
 import com.ctfp.domain.model.UserTable
 import com.ctfp.dto.ChallengeRequest
 import com.ctfp.dto.ChallengeResponse
+import com.ctfp.dto.DecayFunction
 import com.ctfp.dto.Settings
 import com.ctfp.dto.apply
 import com.ctfp.dto.toDto
@@ -36,7 +35,8 @@ class ChallengeService(
 ) : DefaultService<Int, ChallengeDAO, ChallengeRequest, ChallengeResponse>(
         dao = ChallengeDAO,
         table = ChallengeTable,
-        apply = ChallengeDAO::apply,
+        // Create and every kind of update go through here, so this checks the scoring for all of them.
+        apply = { dto -> apply(checkScoring(dto)) },
         toDto = ChallengeDAO::toDto,
     ) {
     /** Challenges players may see: visible, already published, and the CTF has started. */
@@ -122,17 +122,11 @@ class ChallengeService(
         val frozen = settings().freezeAt?.takeUnless { admin }?.let { SubmissionTable.submittedAt lessEq it } ?: Op.TRUE
         val solves =
             (SubmissionTable innerJoin UserTable)
-                .select(SubmissionTable.challengeId, SubmissionTable.flagId)
+                .select(SubmissionTable.challengeId)
                 .where {
                     (SubmissionTable.isCorrect eq true) and (SubmissionTable.challengeId inList ids) and rankedPlayers() and frozen
-                }.map { it[SubmissionTable.challengeId].value to it[SubmissionTable.flagId]?.value }
-        val solversPerChallenge = solves.groupingBy { it.first }.eachCount()
-        val solversPerFlag = solves.mapNotNull { it.second }.groupingBy { it }.eachCount()
-        val values =
-            FlagDAO
-                .find { FlagTable.challengeId inList ids }
-                .groupBy { it.readValues[FlagTable.challengeId].value }
-                .mapValues { (_, flags) -> flags.maxOf { it.value(solversPerFlag[it.id.value] ?: 0) } }
+                }.map { it[SubmissionTable.challengeId].value }
+        val solversPerChallenge = solves.groupingBy { it }.eachCount()
 
         // The caller's own guesses: (challenge id, correct).
         val mine =
@@ -161,7 +155,7 @@ class ChallengeService(
             challenge.toDto().copy(
                 description = challenge.description.takeUnless { locked },
                 startedAt = started[id],
-                value = values[id] ?: 0,
+                value = challenge.value(solversPerChallenge[id] ?: 0),
                 solves = solversPerChallenge[id] ?: 0,
                 solved = solved,
                 attemptsLeft =
@@ -203,4 +197,16 @@ class ChallengeService(
         FileTable.deleteWhere { owned }
         return keys
     }
+}
+
+/** What the schema annotations can't say about [challenge]'s scoring; returns it unchanged. */
+private fun checkScoring(challenge: ChallengeRequest): ChallengeRequest {
+    fun invalid(message: String): Nothing = throw ApiException(HttpStatusCode.BadRequest, message)
+
+    if (challenge.decayFun != DecayFunction.STATIC) {
+        challenge.decayValue ?: invalid("Decay is required unless the value is static")
+        val min = challenge.minValue ?: invalid("Minimum value is required unless the value is static")
+        if (min > challenge.baseValue) invalid("Minimum value must be at most the value")
+    }
+    return challenge
 }

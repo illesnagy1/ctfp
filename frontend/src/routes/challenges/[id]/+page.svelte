@@ -16,6 +16,7 @@
   import { getLocale } from '#lib/paraglide/runtime.js';
   import { duration } from '#lib/time.js';
 
+  import { scoringLabel } from '../scoring-labels.js';
   import ChallengeFiles from './challenge-files.svelte';
   import ChallengeFlags from './challenge-flags.svelte';
   import FlagSubmission from './flag-submission.svelte';
@@ -141,6 +142,8 @@
           <dd>
             {challenge.timeLimit > 0 ? duration(challenge.timeLimit, getLocale()) : m.challenge_details_no_limit()}
           </dd>
+          <dt class="text-muted-foreground">{m.challenge_details_scoring()}</dt>
+          <dd>{scoringLabel(challenge)}</dd>
           {#if isAdmin}
             <!-- Players only ever see published challenges. -->
             <dt class="text-muted-foreground">{m.challenges_field_publish_at()}</dt>

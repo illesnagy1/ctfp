@@ -34,11 +34,13 @@ class ScoreboardRoutesTest {
         admin: String,
         title: String,
         flag: String,
+        scoring: String = SCORING,
     ): Int {
         post(
             "/v1/challenges",
             admin,
-            """{"title":"$title","description":null,"publishAt":"2026-01-01T00:00:00Z","maxAttempts":0,"categories":[],"timeLimit":0}""",
+            """{"title":"$title","description":null,"publishAt":"2026-01-01T00:00:00Z",""" +
+                """"maxAttempts":0,"categories":[],"timeLimit":0,$scoring}""",
         )
         val all = client.get("/v1/challenges") { bearerAuth(admin) }.bodyAsText()
         val id = Json.decodeFromString<List<ChallengeResponse>>(all).single { it.title == title }.id
@@ -61,12 +63,13 @@ class ScoreboardRoutesTest {
             val first = register("score-first")
             val second = register("score-second")
             register("score-none")
-            val static = challengeWithFlag(admin, "score-static", """{"pattern":"a","baseValue":100}""")
+            val static = challengeWithFlag(admin, "score-static", """{"pattern":"a"}""")
             val linear =
                 challengeWithFlag(
                     admin,
                     "score-linear",
-                    """{"pattern":"b","baseValue":200,"decayFun":"linear","decayValue":50,"minValue":100}""",
+                    """{"pattern":"b"}""",
+                    """"baseValue":200,"decayFun":"linear","decayValue":50,"minValue":100""",
                 )
 
             solve(static, first, "a")

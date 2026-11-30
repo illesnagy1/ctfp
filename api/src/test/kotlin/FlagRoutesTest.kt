@@ -1,7 +1,6 @@
 package com.ctfp
 
 import com.ctfp.dto.ChallengeResponse
-import com.ctfp.dto.DecayFunction
 import com.ctfp.dto.FlagResponse
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.delete
@@ -17,6 +16,7 @@ import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FlagRoutesTest {
@@ -29,7 +29,7 @@ class FlagRoutesTest {
             contentType(ContentType.Application.Json)
             setBody(
                 """{"title":"$title","description":null,""" +
-                    """"publishAt":"2026-01-01T00:00:00Z","maxAttempts":0,"categories":[],"timeLimit":0}""",
+                    """"publishAt":"2026-01-01T00:00:00Z","maxAttempts":0,"categories":[],"timeLimit":0,$SCORING}""",
             )
         }
         val all = client.get("/v1/challenges") { bearerAuth(admin) }.bodyAsText()
@@ -54,7 +54,7 @@ class FlagRoutesTest {
             val admin = registerAdmin("flag-admin")
             val player = register("flag-player")
             val challengeId = createChallenge(admin, "flagged")
-            val body = """{"pattern":"flag\\{only-admins\\}","baseValue":100}"""
+            val body = """{"pattern":"flag{only-admins}"}"""
 
             for ((token, status) in listOf(null to HttpStatusCode.Unauthorized, player to HttpStatusCode.Forbidden)) {
                 assertEquals(status, client.get("/v1/challenges/$challengeId/flags") { token?.let { bearerAuth(it) } }.status)
@@ -64,9 +64,9 @@ class FlagRoutesTest {
             val created = addFlag(challengeId, admin, body)
             assertEquals(HttpStatusCode.Created, created.status)
             val flag = Json.decodeFromString<FlagResponse>(created.bodyAsText())
-            assertEquals("flag\\{only-admins\\}", flag.pattern)
-            assertEquals(DecayFunction.STATIC, flag.decayFun)
+            assertEquals("flag{only-admins}", flag.pattern)
             assertTrue(flag.isCaseSensitive)
+            assertFalse(flag.isRegex)
 
             val listed = client.get("/v1/challenges/$challengeId/flags") { bearerAuth(admin) }.bodyAsText()
             assertEquals(listOf(flag.id), Json.decodeFromString<List<FlagResponse>>(listed).map { it.id })
@@ -84,13 +84,10 @@ class FlagRoutesTest {
             val admin = registerAdmin("flag-validation-admin")
             val challengeId = createChallenge(admin, "flag-validation")
 
-            val badRegex = addFlag(challengeId, admin, """{"pattern":"flag{(","baseValue":100}""")
+            val badRegex = addFlag(challengeId, admin, """{"pattern":"flag{(","isRegex":true}""")
             assertEquals(HttpStatusCode.BadRequest, badRegex.status)
             assertTrue("regular expression" in badRegex.bodyAsText())
 
-            val noDecay = addFlag(challengeId, admin, """{"pattern":"x","baseValue":100,"decayFun":"linear"}""")
-            assertEquals(HttpStatusCode.BadRequest, noDecay.status)
-
-            assertEquals(HttpStatusCode.NotFound, addFlag(999_999, admin, """{"pattern":"x","baseValue":1}""").status)
+            assertEquals(HttpStatusCode.NotFound, addFlag(999_999, admin, """{"pattern":"x"}""").status)
         }
 }

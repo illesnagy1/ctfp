@@ -201,7 +201,7 @@ class UserManagementTest {
             startApplication()
             val admin = registerAdmin("delete-admin")
             val token = register("delete-me")
-            val id = challengeWithFlag(admin, "delete-me-challenge", """{"pattern":"delete-flag","baseValue":1}""")
+            val id = challengeWithFlag(admin, "delete-me-challenge", """{"pattern":"delete-flag"}""")
             call(HttpMethod.Post, "/v1/challenges/$id/submissions", token, """{"flag":"delete-flag"}""")
 
             val export = Json.decodeFromString<AccountExport>(call(HttpMethod.Get, "/v1/users/me/export", token).bodyAsText())

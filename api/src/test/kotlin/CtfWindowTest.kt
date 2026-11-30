@@ -55,10 +55,10 @@ class CtfWindowTest {
             startApplication()
             val admin = registerAdmin("timed-admin")
             val player = register("timed-player")
-            val id = challengeWithFlag(admin, "timed-challenge", """{"pattern":"timed-flag","baseValue":1}""")
+            val id = challengeWithFlag(admin, "timed-challenge", """{"pattern":"timed-flag"}""")
             val body =
                 """{"title":"timed-challenge","description":"secret","publishAt":"2026-01-01T00:00:00Z","maxAttempts":0,""" +
-                    """"categories":[],"timeLimit":3600}"""
+                    """"categories":[],"timeLimit":3600,$SCORING}"""
             assertEquals(HttpStatusCode.NoContent, call(HttpMethod.Put, "/v1/challenges/$id", admin, body).status)
 
             assertNull(challenge(id, player).description)
@@ -89,7 +89,7 @@ class CtfWindowTest {
             startApplication()
             val admin = registerAdmin("window-admin")
             val player = register("window-player")
-            val id = challengeWithFlag(admin, "window-challenge", """{"pattern":"window-flag","baseValue":1}""")
+            val id = challengeWithFlag(admin, "window-challenge", """{"pattern":"window-flag"}""")
             val later = Clock.System.now() + 1.hours
             val earlier = Clock.System.now() - 1.hours
 
@@ -112,7 +112,7 @@ class CtfWindowTest {
             startApplication()
             val admin = registerAdmin("freeze-admin")
             val player = register("freeze-player")
-            val id = challengeWithFlag(admin, "freeze-challenge", """{"pattern":"freeze-flag","baseValue":100}""")
+            val id = challengeWithFlag(admin, "freeze-challenge", """{"pattern":"freeze-flag"}""")
 
             fun List<ScoreboardEntry>.points() = single { it.username == "freeze-player" }.points
 

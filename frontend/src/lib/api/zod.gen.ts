@@ -14,6 +14,10 @@ export const zChallengeResponse = z.object({
   maxAttempts: z.int(),
   categories: z.array(z.string()),
   timeLimit: z.int(),
+  baseValue: z.int(),
+  decayValue: z.int().nullish(),
+  minValue: z.int().nullish(),
+  decayFun: z.enum(['static', 'linear', 'logarithmic', 'parabolic']),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   value: z.int().optional(),
@@ -54,6 +58,10 @@ export const zChallengeRequest = z.object({
   maxAttempts: z.int().gte(0),
   categories: z.array(z.string()),
   timeLimit: z.int().gte(0),
+  baseValue: z.int().gte(0),
+  decayValue: z.int().gte(0).nullish(),
+  minValue: z.int().gte(0).nullish(),
+  decayFun: z.enum(['static', 'linear', 'logarithmic', 'parabolic']).optional(),
 });
 
 /**
@@ -149,10 +157,7 @@ export const zFlagResponse = z.object({
   challengeId: z.int(),
   pattern: z.string(),
   isCaseSensitive: z.boolean(),
-  baseValue: z.int(),
-  decayValue: z.int().nullish(),
-  minValue: z.int().nullish(),
-  decayFun: z.enum(['static', 'linear', 'logarithmic', 'parabolic']),
+  isRegex: z.boolean(),
   sortOrder: z.int(),
   createdAt: z.iso.datetime(),
 });
@@ -163,10 +168,7 @@ export const zFlagResponse = z.object({
 export const zFlagRequest = z.object({
   pattern: z.string().min(1).max(255),
   isCaseSensitive: z.boolean().optional(),
-  baseValue: z.int().gte(0),
-  decayValue: z.int().gte(0).nullish(),
-  minValue: z.int().gte(0).nullish(),
-  decayFun: z.enum(['static', 'linear', 'logarithmic', 'parabolic']).optional(),
+  isRegex: z.boolean().optional(),
   sortOrder: z.int().optional(),
 });
 

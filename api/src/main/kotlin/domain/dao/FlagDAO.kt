@@ -14,10 +14,7 @@ class FlagDAO(
     var challenge by ChallengeDAO referencedOn FlagTable.challengeId
     var pattern by FlagTable.pattern
     var isCaseSensitive by FlagTable.isCaseSensitive
-    var baseValue by FlagTable.baseValue
-    var decayValue by FlagTable.decayValue
-    var minValue by FlagTable.minValue
-    var decayFun by FlagTable.decayFun
+    var isRegex by FlagTable.isRegex
     var sortOrder by FlagTable.sortOrder
     var createdAt by FlagTable.createdAt
 

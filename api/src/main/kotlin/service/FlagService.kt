@@ -4,10 +4,8 @@ import com.ctfp.domain.dao.ChallengeDAO
 import com.ctfp.domain.dao.FlagDAO
 import com.ctfp.domain.db.withTransaction
 import com.ctfp.domain.model.FlagTable
-import com.ctfp.dto.DecayFunction
 import com.ctfp.dto.FlagRequest
 import com.ctfp.dto.FlagResponse
-import com.ctfp.dto.Limits
 import com.ctfp.dto.apply
 import com.ctfp.dto.toDto
 import io.ktor.http.HttpStatusCode
@@ -61,15 +59,11 @@ class FlagService {
         fun invalid(message: String): Nothing = throw ApiException(HttpStatusCode.BadRequest, message)
 
         if (flag.pattern.isBlank()) invalid("Pattern is required")
+        if (!flag.isRegex) return
         try {
             Regex(flag.pattern)
         } catch (e: PatternSyntaxException) {
             invalid("Pattern is not a valid regular expression: ${e.description}")
-        }
-        if (flag.decayFun != DecayFunction.STATIC) {
-            val decay = flag.decayValue ?: invalid("Decay is required unless the value is static")
-            val min = flag.minValue ?: invalid("Minimum value is required unless the value is static")
-            if (min > flag.baseValue) invalid("Minimum value must be at most the value")
         }
     }
 }

@@ -12,6 +12,10 @@ object ChallengeTable : IntIdTable() {
     val maxAttempts = integer("max_attempts")
     val categories = array<String>("categories")
     val timeLimit = integer("time_limit")
+    val baseValue = integer("base_value")
+    val decayValue = integer("decay_value").nullable()
+    val minValue = integer("min_value").nullable()
+    val decayFun = varchar("decay_fun", 50).default("static")
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
     val updatedAt = timestamp("updated_at").defaultExpression(CurrentTimestamp)
 }
