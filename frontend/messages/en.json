@@ -68,6 +68,7 @@
   "scoreboard_empty": "No scores yet.",
   "challenges_title": "Challenges",
   "challenges_filter_placeholder": "Search challenges...",
+  "challenges_hide_solved": "Hide solved",
   "challenges_column_title": "Title",
   "challenges_column_categories": "Categories",
   "challenges_column_max_attempts": "Max attempts",

@@ -68,6 +68,7 @@
   "scoreboard_empty": "Még nincsenek eredmények.",
   "challenges_title": "Feladatok",
   "challenges_filter_placeholder": "Keresés a feladatok között...",
+  "challenges_hide_solved": "Megoldottak elrejtése",
   "challenges_column_title": "Cím",
   "challenges_column_categories": "Kategóriák",
   "challenges_column_max_attempts": "Max. próbálkozás",

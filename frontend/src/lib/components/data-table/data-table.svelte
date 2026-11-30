@@ -33,7 +33,7 @@
      * the selection points at different rows.
      */
     getRowId?: (row: TData) => string;
-    /** Toolbar buttons for the selected rows, e.g. a bulk delete. */
+    /** Extra toolbar content, e.g. a bulk delete for the selected rows. */
     actions?: Snippet<[selected: TData[]]>;
     /** Rows to show with a success background, e.g. solved challenges. */
     isHighlighted?: (row: TData) => boolean;

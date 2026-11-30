@@ -6,7 +6,9 @@
   import { DataTable } from '#lib/components/data-table/index.js';
   import { Button } from '#lib/components/ui/button/index.js';
   import { confirmDelete } from '#lib/components/ui/confirm-delete-dialog/index.js';
+  import { Label } from '#lib/components/ui/label/index.js';
   import { Progress } from '#lib/components/ui/progress/index.js';
+  import { Switch } from '#lib/components/ui/switch/index.js';
   import { submitAction } from '#lib/form-action.js';
   import { m } from '#lib/paraglide/messages.js';
 
@@ -18,6 +20,11 @@
 
   const isAdmin = $derived(data.user?.role === 'ADMIN');
   const solvedCount = $derived(data.challenges.filter((c) => c.solved).length);
+  // Players only, like the progress bar; guests have nothing solved and admins don't play.
+  const isPlayer = $derived(!!data.user && !isAdmin);
+
+  let hideSolved = $state(false);
+  const shown = $derived(hideSolved ? data.challenges.filter((c) => !c.solved) : data.challenges);
 
   // Filter options are whatever categories the challenges actually use.
   const categories = $derived(
@@ -51,6 +58,13 @@
   <DeleteCascadeWarning />
 {/snippet}
 
+{#snippet solvedToggle()}
+  <div class="flex items-center gap-2">
+    <Switch id="hide-solved" bind:checked={hideSolved} />
+    <Label for="hide-solved">{m.challenges_hide_solved()}</Label>
+  </div>
+{/snippet}
+
 {#snippet bulkActions(selected: ChallengeResponse[])}
   {#if selected.length > 0}
     <Button variant="destructive" size="sm" onclick={() => askToDeleteMany(selected)}>
@@ -64,7 +78,7 @@
   <div class="flex items-center justify-between gap-4 pb-4">
     <div class="flex flex-col gap-1">
       <h1 class="text-2xl font-semibold tracking-tight">{m.challenges_title()}</h1>
-      {#if data.user && !isAdmin && data.challenges.length > 0}
+      {#if isPlayer && data.challenges.length > 0}
         <div class="flex items-center gap-2 text-sm text-muted-foreground">
           <Progress value={solvedCount} max={data.challenges.length} class="w-32" aria-hidden="true" />
           <span class="tabular-nums">
@@ -78,12 +92,12 @@
     {/if}
   </div>
   <DataTable
-    data={data.challenges}
+    data={shown}
     columns={isAdmin ? adminColumns : columns}
     selectable={isAdmin}
     getRowId={(challenge) => String(challenge.id)}
     isHighlighted={(challenge) => !!challenge.solved}
-    actions={isAdmin ? bulkActions : undefined}
+    actions={isAdmin ? bulkActions : isPlayer ? solvedToggle : undefined}
     search={{ placeholder: m.challenges_filter_placeholder() }}
     filters={[{ column: 'categories', title: m.challenges_column_categories(), options: categories }]}
   />
