@@ -20,6 +20,7 @@
   import { scoringLabel } from '../scoring-labels.js';
   import ChallengeFiles from './challenge-files.svelte';
   import ChallengeFlags from './challenge-flags.svelte';
+  import ConnectionInfo from './connection-info.svelte';
   import FlagSubmission from './flag-submission.svelte';
 
   let { data } = $props();
@@ -60,6 +61,9 @@
   <Card.Root>
     <Card.Header>
       <Card.Title>{challenge.title}</Card.Title>
+      {#if challenge.author}
+        <Card.Description>{m.challenge_details_author({ author: challenge.author })}</Card.Description>
+      {/if}
       {#if challenge.categories.length > 0}
         <DataTableBadgesCell badges={challenge.categories} />
       {/if}
@@ -122,6 +126,8 @@
           {:else}
             <p class="text-sm text-muted-foreground">{m.challenge_details_no_description()}</p>
           {/if}
+          <!-- Null until a timed challenge is started, like the description. -->
+          {#if challenge.connectionInfo}<ConnectionInfo value={challenge.connectionInfo} />{/if}
           <section class="flex flex-col gap-3" aria-labelledby="flag-submission-title">
             <h2 id="flag-submission-title" class="flex items-center gap-2 text-sm font-medium">
               <FlagIcon class="size-4" />

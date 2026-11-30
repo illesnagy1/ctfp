@@ -11,6 +11,11 @@ export type ChallengeResponse = {
   id: number;
   title: string;
   description?: string | null;
+  author?: string | null;
+  /**
+   * Like the description, players get it once they start a timed challenge.
+   */
+  connectionInfo?: string | null;
   isVisible?: boolean;
   publishAt: string;
   maxAttempts: number;
@@ -91,6 +96,14 @@ export type ChallengeRequest = {
    * Markdown; inline HTML is sanitized when shown.
    */
   description?: string | null;
+  /**
+   * Who made the challenge, shown to players.
+   */
+  author?: string | null;
+  /**
+   * How to reach the challenge, e.g. `nc host 1337` or a URL; players can copy it.
+   */
+  connectionInfo?: string | null;
   isVisible?: boolean;
   publishAt: string;
   /**

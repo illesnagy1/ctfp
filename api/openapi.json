@@ -6234,6 +6234,19 @@
                             "null"
                         ]
                     },
+                    "author": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "connectionInfo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Like the description, players get it once they start a timed challenge."
+                    },
                     "isVisible": {
                         "type": "boolean"
                     },
@@ -6402,6 +6415,22 @@
                             "null"
                         ],
                         "description": "Markdown; inline HTML is sanitized when shown."
+                    },
+                    "author": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Who made the challenge, shown to players.",
+                        "maxLength": 255
+                    },
+                    "connectionInfo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "How to reach the challenge, e.g. `nc host 1337` or a URL; players can copy it.",
+                        "maxLength": 512
                     },
                     "isVisible": {
                         "type": "boolean"

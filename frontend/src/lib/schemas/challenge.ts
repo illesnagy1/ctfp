@@ -17,6 +17,8 @@ export const challengeSchema = zChallengeRequest
     title: trimmed(zChallengeRequest.shape.title),
     // Blank is none.
     description: zChallengeRequest.shape.description.overwrite((description) => description?.trim() || null),
+    author: zChallengeRequest.shape.author.overwrite((author) => author?.trim() || null),
+    connectionInfo: zChallengeRequest.shape.connectionInfo.overwrite((info) => info?.trim() || null),
     categories: z.array(z.string().trim().min(1)).overwrite((categories) => [...new Set(categories)]),
     // An absolute time: the dialog converts from the browser's local time, since the server can't know its zone.
     publishAt: zChallengeRequest.shape.publishAt,

@@ -9,6 +9,8 @@ export const zChallengeResponse = z.object({
   id: z.int(),
   title: z.string(),
   description: z.string().nullish(),
+  author: z.string().nullish(),
+  connectionInfo: z.string().nullish(),
   isVisible: z.boolean().optional(),
   publishAt: z.iso.datetime(),
   maxAttempts: z.int(),
@@ -53,6 +55,8 @@ export const zProblemDetails = z.object({
 export const zChallengeRequest = z.object({
   title: z.string().min(1).max(255),
   description: z.string().nullish(),
+  author: z.string().max(255).nullish(),
+  connectionInfo: z.string().max(512).nullish(),
   isVisible: z.boolean().optional(),
   publishAt: z.iso.datetime(),
   maxAttempts: z.int().gte(0),

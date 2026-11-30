@@ -97,6 +97,15 @@
           </Form.Control>
           <Form.FieldErrors />
         </Form.Field>
+        <Form.Field {form} name="author">
+          <Form.Control>
+            {#snippet children({ props })}
+              <Form.Label>{m.challenges_field_author()}</Form.Label>
+              <Input {...props} bind:value={() => $formData.author ?? '', (v) => ($formData.author = v)} />
+            {/snippet}
+          </Form.Control>
+          <Form.FieldErrors />
+        </Form.Field>
         <Form.Field {form} name="description">
           <Form.Control>
             {#snippet children({ props })}
@@ -107,6 +116,22 @@
               />
             {/snippet}
           </Form.Control>
+          <Form.FieldErrors />
+        </Form.Field>
+        <Form.Field {form} name="connectionInfo">
+          <Form.Control>
+            {#snippet children({ props })}
+              <Form.Label>{m.challenges_field_connection_info()}</Form.Label>
+              <Input
+                {...props}
+                autocomplete="off"
+                spellcheck={false}
+                placeholder="nc challenge.example.com 1337"
+                bind:value={() => $formData.connectionInfo ?? '', (v) => ($formData.connectionInfo = v)}
+              />
+            {/snippet}
+          </Form.Control>
+          <Form.Description>{m.challenges_field_connection_info_hint()}</Form.Description>
           <Form.FieldErrors />
         </Form.Field>
         <Form.Field {form} name="categories">

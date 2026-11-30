@@ -57,17 +57,21 @@ class CtfWindowTest {
             val player = register("timed-player")
             val id = challengeWithFlag(admin, "timed-challenge", """{"pattern":"timed-flag"}""")
             val body =
-                """{"title":"timed-challenge","description":"secret","publishAt":"2026-01-01T00:00:00Z","maxAttempts":0,""" +
-                    """"categories":[],"timeLimit":3600,$SCORING}"""
+                """{"title":"timed-challenge","description":"secret","author":"alice","connectionInfo":"nc host 1337",""" +
+                    """"publishAt":"2026-01-01T00:00:00Z","maxAttempts":0,"categories":[],"timeLimit":3600,$SCORING}"""
             assertEquals(HttpStatusCode.NoContent, call(HttpMethod.Put, "/v1/challenges/$id", admin, body).status)
 
-            assertNull(challenge(id, player).description)
+            val locked = challenge(id, player)
+            assertNull(locked.description)
+            assertNull(locked.connectionInfo)
+            assertEquals("alice", locked.author)
             assertEquals(HttpStatusCode.NotFound, call(HttpMethod.Get, "/v1/challenges/$id/files", player).status)
             assertEquals(HttpStatusCode.Forbidden, submit(id, player, "timed-flag").status)
 
             assertEquals(HttpStatusCode.OK, call(HttpMethod.Post, "/v1/challenges/$id/start", player).status)
             val started = challenge(id, player)
             assertEquals("secret", started.description)
+            assertEquals("nc host 1337", started.connectionInfo)
             assertNotNull(started.startedAt)
             assertEquals(HttpStatusCode.OK, call(HttpMethod.Get, "/v1/challenges/$id/files", player).status)
             // A second start keeps the first.

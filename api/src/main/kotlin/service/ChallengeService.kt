@@ -109,7 +109,8 @@ class ChallengeService(
     /**
      * [challenges] with their current value and solver count, counted as on the scoreboard (frozen for non-[admin]s
      * like it), and for [userId] whether they solved each one, how many attempts are left and when they started it.
-     * A timed challenge's description is hidden from players until they start it. Must run inside a transaction.
+     * A timed challenge's description and connection info are hidden from players until they start it. Must run inside
+     * a transaction.
      */
     private fun withStats(
         challenges: List<ChallengeDAO>,
@@ -154,6 +155,7 @@ class ChallengeService(
             val locked = !admin && challenge.timeLimit > 0 && started[id] == null
             challenge.toDto().copy(
                 description = challenge.description.takeUnless { locked },
+                connectionInfo = challenge.connectionInfo.takeUnless { locked },
                 startedAt = started[id],
                 value = challenge.value(solversPerChallenge[id] ?: 0),
                 solves = solversPerChallenge[id] ?: 0,

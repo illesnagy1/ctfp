@@ -29,6 +29,12 @@ data class ChallengeRequest(
     val title: String,
     @JsonSchema.Description("Markdown; inline HTML is sanitized when shown.")
     val description: String?,
+    @JsonSchema.Description("Who made the challenge, shown to players.")
+    @JsonSchema.MaxLength(Limits.SHORT_TEXT_MAX)
+    val author: String? = null,
+    @JsonSchema.Description("How to reach the challenge, e.g. `nc host 1337` or a URL; players can copy it.")
+    @JsonSchema.MaxLength(Limits.CONNECTION_INFO_MAX)
+    val connectionInfo: String? = null,
     val isVisible: Boolean = true,
     val publishAt: Instant,
     @JsonSchema.Description("Wrong guesses allowed per player; 0 means no limit.")
@@ -55,6 +61,9 @@ data class ChallengeResponse(
     val id: Int,
     val title: String,
     val description: String?,
+    val author: String?,
+    @JsonSchema.Description("Like the description, players get it once they start a timed challenge.")
+    val connectionInfo: String?,
     val isVisible: Boolean = true,
     val publishAt: Instant,
     val maxAttempts: Int,
@@ -83,6 +92,8 @@ data class ChallengeResponse(
 fun ChallengeDAO.apply(dto: ChallengeRequest) {
     title = dto.title
     description = dto.description
+    author = dto.author
+    connectionInfo = dto.connectionInfo
     isVisible = dto.isVisible
     publishAt = dto.publishAt
     maxAttempts = dto.maxAttempts
@@ -99,6 +110,8 @@ fun ChallengeDAO.toDto() =
         id = id.value,
         title = title,
         description = description,
+        author = author,
+        connectionInfo = connectionInfo,
         isVisible = isVisible,
         publishAt = publishAt,
         maxAttempts = maxAttempts,

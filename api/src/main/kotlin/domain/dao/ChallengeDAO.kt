@@ -13,6 +13,8 @@ class ChallengeDAO(
 
     var title by ChallengeTable.title
     var description by ChallengeTable.description
+    var author by ChallengeTable.author
+    var connectionInfo by ChallengeTable.connectionInfo
     var isVisible by ChallengeTable.isVisible
     var publishAt by ChallengeTable.publishAt
     var maxAttempts by ChallengeTable.maxAttempts

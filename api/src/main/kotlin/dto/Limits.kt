@@ -21,6 +21,7 @@ object Limits {
     // Column sizes (domain/model)
     const val TITLE_MAX = 255
     const val SHORT_TEXT_MAX = 255
+    const val CONNECTION_INFO_MAX = 512
     const val TEAM_NAME_MAX = 64
     const val COUNTRY_LENGTH = 2
     const val COUNTRY_PATTERN = "^[A-Z]{2}$"
