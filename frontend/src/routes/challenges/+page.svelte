@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
+  import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import { toast } from 'svelte-sonner';
 
   import type { ChallengeResponse } from '#lib/api/index.js';
-  import { DataTable } from '#lib/components/data-table/index.js';
+  import { DataTable, DataTableBadgesCell } from '#lib/components/data-table/index.js';
+  import { Badge } from '#lib/components/ui/badge/index.js';
   import { Button } from '#lib/components/ui/button/index.js';
+  import * as Card from '#lib/components/ui/card/index.js';
   import { confirmDelete } from '#lib/components/ui/confirm-delete-dialog/index.js';
   import { Label } from '#lib/components/ui/label/index.js';
   import { Progress } from '#lib/components/ui/progress/index.js';
@@ -65,6 +69,33 @@
   </div>
 {/snippet}
 
+{#snippet challengeCard(challenge: ChallengeResponse)}
+  <!-- The title's link covers the whole card (after:inset-0), so anywhere on it opens the challenge. -->
+  <Card.Root class="relative" data-highlighted={challenge.solved || undefined}>
+    <Card.Header>
+      <Card.Title>
+        <a href={resolve('/challenges/[id]', { id: String(challenge.id) })} class="after:absolute after:inset-0">
+          {challenge.title}
+        </a>
+      </Card.Title>
+      {#if challenge.author}
+        <Card.Description>{m.challenge_details_author({ author: challenge.author })}</Card.Description>
+      {/if}
+      <Card.Action><Badge>{m.challenge_points({ value: challenge.value ?? 0 })}</Badge></Card.Action>
+    </Card.Header>
+    <Card.Content>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-muted-foreground">
+        <DataTableBadgesCell badges={challenge.categories} />
+        <span class="flex items-center gap-1 tabular-nums">
+          {#if challenge.solved}<CircleCheckIcon class="size-4" aria-label={m.challenge_solved()} />{/if}
+          {challenge.solves}
+          {m.challenges_column_solves()}
+        </span>
+      </div>
+    </Card.Content>
+  </Card.Root>
+{/snippet}
+
 {#snippet bulkActions(selected: ChallengeResponse[])}
   {#if selected.length > 0}
     <Button variant="destructive" size="sm" onclick={() => askToDeleteMany(selected)}>
@@ -98,6 +129,7 @@
     getRowId={(challenge) => String(challenge.id)}
     isHighlighted={(challenge) => !!challenge.solved}
     actions={isAdmin ? bulkActions : isPlayer ? solvedToggle : undefined}
+    card={challengeCard}
     search={{ placeholder: m.challenges_filter_placeholder() }}
     filters={[{ column: 'categories', title: m.challenges_column_categories(), options: categories }]}
   />

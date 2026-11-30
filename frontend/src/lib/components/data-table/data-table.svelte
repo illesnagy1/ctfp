@@ -1,7 +1,10 @@
 <script lang="ts" generics="TData extends RowData">
+  import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
+  import ListIcon from '@lucide/svelte/icons/list';
   import { createTable, FlexRender, type ColumnDef, type RowData } from '@tanstack/svelte-table';
   import type { Snippet } from 'svelte';
 
+  import { Button } from '#lib/components/ui/button/index.js';
   import * as Table from '#lib/components/ui/table/index.js';
   import { m } from '#lib/paraglide/messages.js';
 
@@ -19,6 +22,7 @@
     getRowId,
     actions,
     isHighlighted,
+    card,
   }: {
     data: TData[];
     columns: ColumnDef<DataTableFeatures, TData>[];
@@ -37,7 +41,12 @@
     actions?: Snippet<[selected: TData[]]>;
     /** Rows to show with a success background, e.g. solved challenges. */
     isHighlighted?: (row: TData) => boolean;
+    /** A row as a card; adds a toolbar button to switch between the table and a grid of these. */
+    card?: Snippet<[row: TData]>;
   } = $props();
+
+  // The cards show the same rows as the table: searched, filtered, sorted and paged.
+  let showCards = $state(false);
 
   // Orders search results by how well they match (see fuzzySort); hidden, and not searched itself.
   const RELEVANCE = 'relevance';
@@ -82,41 +91,63 @@
 <div class="space-y-4">
   <DataTableToolbar {table} {search} {filters}>
     {#if actions}{@render actions(selected)}{/if}
+    {#if card}
+      {@const label = showCards ? m.data_table_list_view() : m.data_table_card_view()}
+      <Button
+        variant="outline"
+        size="icon-sm"
+        aria-label={label}
+        title={label}
+        onclick={() => (showCards = !showCards)}
+      >
+        {#if showCards}<ListIcon />{:else}<LayoutGridIcon />{/if}
+      </Button>
+    {/if}
   </DataTableToolbar>
-  <div class="rounded-md border">
-    <Table.Root>
-      <Table.Header>
-        {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
-          <Table.Row>
-            {#each headerGroup.headers as header (header.id)}
-              <Table.Head colspan={header.colSpan}>
-                {#if !header.isPlaceholder}
-                  <FlexRender {header} />
-                {/if}
-              </Table.Head>
-            {/each}
-          </Table.Row>
-        {/each}
-      </Table.Header>
-      <Table.Body>
-        {#each table.getRowModel().rows as row (row.id)}
-          <Table.Row
-            data-state={row.getIsSelected() && 'selected'}
-            data-highlighted={isHighlighted?.(row.original) || undefined}
-          >
-            {#each row.getVisibleCells() as cell (cell.id)}
-              <Table.Cell>
-                <FlexRender {cell} />
-              </Table.Cell>
-            {/each}
-          </Table.Row>
-        {:else}
-          <Table.Row>
-            <Table.Cell colspan={columns.length} class="h-24 text-center">{m.data_table_no_results()}</Table.Cell>
-          </Table.Row>
-        {/each}
-      </Table.Body>
-    </Table.Root>
-  </div>
+  {#if card && showCards}
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {#each table.getRowModel().rows as row (row.id)}
+        {@render card(row.original)}
+      {:else}
+        <p class="col-span-full h-24 content-center text-center text-sm">{m.data_table_no_results()}</p>
+      {/each}
+    </div>
+  {:else}
+    <div class="rounded-md border">
+      <Table.Root>
+        <Table.Header>
+          {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
+            <Table.Row>
+              {#each headerGroup.headers as header (header.id)}
+                <Table.Head colspan={header.colSpan}>
+                  {#if !header.isPlaceholder}
+                    <FlexRender {header} />
+                  {/if}
+                </Table.Head>
+              {/each}
+            </Table.Row>
+          {/each}
+        </Table.Header>
+        <Table.Body>
+          {#each table.getRowModel().rows as row (row.id)}
+            <Table.Row
+              data-state={row.getIsSelected() && 'selected'}
+              data-highlighted={isHighlighted?.(row.original) || undefined}
+            >
+              {#each row.getVisibleCells() as cell (cell.id)}
+                <Table.Cell>
+                  <FlexRender {cell} />
+                </Table.Cell>
+              {/each}
+            </Table.Row>
+          {:else}
+            <Table.Row>
+              <Table.Cell colspan={columns.length} class="h-24 text-center">{m.data_table_no_results()}</Table.Cell>
+            </Table.Row>
+          {/each}
+        </Table.Body>
+      </Table.Root>
+    </div>
+  {/if}
   <DataTablePagination {table} showSelection={selectable} />
 </div>

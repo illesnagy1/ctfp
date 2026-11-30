@@ -11,6 +11,8 @@
   "data_table_last_page": "Go to last page",
   "data_table_reset": "Reset",
   "data_table_view": "View",
+  "data_table_card_view": "Show as cards",
+  "data_table_list_view": "Show as list",
   "data_table_toggle_columns": "Toggle columns",
   "data_table_filter_selected": "{count} selected",
   "data_table_filter_no_results": "No results found.",

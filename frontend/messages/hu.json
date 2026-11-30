@@ -11,6 +11,8 @@
   "data_table_last_page": "Ugrás az utolsó oldalra",
   "data_table_reset": "Visszaállítás",
   "data_table_view": "Nézet",
+  "data_table_card_view": "Megjelenítés kártyákként",
+  "data_table_list_view": "Megjelenítés listaként",
   "data_table_toggle_columns": "Oszlopok megjelenítése",
   "data_table_filter_selected": "{count} kiválasztva",
   "data_table_filter_no_results": "Nincs találat.",
