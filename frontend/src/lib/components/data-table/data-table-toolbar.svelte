@@ -16,11 +16,14 @@
     table,
     search,
     filters = [],
+    viewOptions = true,
     children,
   }: {
     table: SvelteTable<DataTableFeatures, TData>;
     search?: DataTableSearch;
     filters?: DataTableFilter[];
+    /** Shows the column visibility menu; off where no columns are shown, e.g. the card view. */
+    viewOptions?: boolean;
     /** Extra buttons, shown before the view options. */
     children?: Snippet;
   } = $props();
@@ -34,8 +37,8 @@
   }
 </script>
 
-<div class="flex items-center justify-between">
-  <div class="flex flex-1 items-center space-x-2">
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <div class="flex flex-1 flex-wrap items-center gap-2">
     {#if search}
       <Input
         type="search"
@@ -60,8 +63,8 @@
       </Button>
     {/if}
   </div>
-  <div class="flex items-center gap-2">
+  <div class="flex flex-wrap items-center gap-2">
     {@render children?.()}
-    <DataTableViewOptions {table} />
+    {#if viewOptions}<DataTableViewOptions {table} />{/if}
   </div>
 </div>

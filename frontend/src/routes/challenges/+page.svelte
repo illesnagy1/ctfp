@@ -2,6 +2,7 @@
   import { resolve } from '$app/paths';
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
+  import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
 
   import type { ChallengeResponse } from '#lib/api/index.js';
@@ -27,7 +28,27 @@
   // Players only, like the progress bar; guests have nothing solved and admins don't play.
   const isPlayer = $derived(!!data.user && !isAdmin);
 
+  // Kept for the browser session like the table's state (see persistKey), restored once mounted.
+  const HIDE_SOLVED_KEY = 'challenges:hide-solved';
   let hideSolved = $state(false);
+  let restored = $state(false);
+  onMount(() => {
+    try {
+      hideSolved = sessionStorage.getItem(HIDE_SOLVED_KEY) === 'true';
+    } catch {
+      // Storage blocked: start with everything shown.
+    }
+    restored = true;
+  });
+  $effect(() => {
+    if (!restored) return;
+    try {
+      sessionStorage.setItem(HIDE_SOLVED_KEY, String(hideSolved));
+    } catch {
+      // Storage blocked: the choice just isn't kept.
+    }
+  });
+  const allSolved = $derived(solvedCount > 0 && solvedCount === data.challenges.length);
   const shown = $derived(hideSolved ? data.challenges.filter((c) => !c.solved) : data.challenges);
 
   // Filter options are whatever categories the challenges actually use.
@@ -74,7 +95,11 @@
   <Card.Root class="relative" data-highlighted={challenge.solved || undefined}>
     <Card.Header>
       <Card.Title>
-        <a href={resolve('/challenges/[id]', { id: String(challenge.id) })} class="after:absolute after:inset-0">
+        <a
+          href={resolve('/challenges/[id]', { id: String(challenge.id) })}
+          data-card-link
+          class="outline-none after:absolute after:inset-0"
+        >
           {challenge.title}
         </a>
       </Card.Title>
@@ -94,6 +119,13 @@
       </div>
     </Card.Content>
   </Card.Root>
+{/snippet}
+
+{#snippet allSolvedMessage()}
+  <p class="flex items-center gap-2 rounded-md bg-success px-4 py-3 font-medium">
+    <CircleCheckIcon class="size-5" />
+    {m.challenges_all_solved()}
+  </p>
 {/snippet}
 
 {#snippet bulkActions(selected: ChallengeResponse[])}
@@ -130,6 +162,8 @@
     isHighlighted={(challenge) => !!challenge.solved}
     actions={isAdmin ? bulkActions : isPlayer ? solvedToggle : undefined}
     card={challengeCard}
+    empty={isPlayer && hideSolved && allSolved ? allSolvedMessage : undefined}
+    persistKey="challenges"
     search={{ placeholder: m.challenges_filter_placeholder() }}
     filters={[{ column: 'categories', title: m.challenges_column_categories(), options: categories }]}
   />

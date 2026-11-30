@@ -10,6 +10,7 @@
   "data_table_next_page": "Go to next page",
   "data_table_last_page": "Go to last page",
   "data_table_reset": "Reset",
+  "data_table_sort": "Sort",
   "data_table_view": "View",
   "data_table_card_view": "Show as cards",
   "data_table_list_view": "Show as list",
@@ -71,6 +72,7 @@
   "challenges_title": "Challenges",
   "challenges_filter_placeholder": "Search challenges...",
   "challenges_hide_solved": "Hide solved",
+  "challenges_all_solved": "You’ve solved every challenge. Well done!",
   "challenges_column_title": "Title",
   "challenges_column_categories": "Categories",
   "challenges_column_max_attempts": "Max attempts",
@@ -315,5 +317,6 @@
   "account_delete_confirm_description": "Enter your password to permanently delete your account.",
   "account_delete_password": "Password",
   "account_delete_confirm": "Delete my account",
-  "account_delete_wrong_password": "Wrong password"
+  "account_delete_wrong_password": "Wrong password",
+  "loading": "Loading…"
 }

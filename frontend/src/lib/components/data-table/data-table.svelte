@@ -2,13 +2,15 @@
   import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
   import ListIcon from '@lucide/svelte/icons/list';
   import { createTable, FlexRender, type ColumnDef, type RowData } from '@tanstack/svelte-table';
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
+  import { z } from 'zod';
 
   import { Button } from '#lib/components/ui/button/index.js';
   import * as Table from '#lib/components/ui/table/index.js';
   import { m } from '#lib/paraglide/messages.js';
 
   import DataTablePagination from './data-table-pagination.svelte';
+  import DataTableSort from './data-table-sort.svelte';
   import DataTableToolbar from './data-table-toolbar.svelte';
   import { features, type DataTableFeatures } from './features.js';
   import type { DataTableFilter, DataTableSearch } from './types.js';
@@ -23,6 +25,8 @@
     actions,
     isHighlighted,
     card,
+    empty,
+    persistKey,
   }: {
     data: TData[];
     columns: ColumnDef<DataTableFeatures, TData>[];
@@ -43,6 +47,13 @@
     isHighlighted?: (row: TData) => boolean;
     /** A row as a card; adds a toolbar button to switch between the table and a grid of these. */
     card?: Snippet<[row: TData]>;
+    /** Shown instead of "No results." when no row is left, e.g. a celebration once everything is done. */
+    empty?: Snippet;
+    /**
+     * Keeps the search, filters, sorting, page and view for the rest of the browser session (sessionStorage) under
+     * this key, so they're still there after opening a row and coming back.
+     */
+    persistKey?: string;
   } = $props();
 
   // The cards show the same rows as the table: searched, filtered, sorted and paged.
@@ -86,11 +97,59 @@
   });
 
   const selected = $derived(table.getFilteredSelectedRowModel().rows.map((row) => row.original));
+
+  // Stored by an earlier visit, possibly of an older version of the page: checked before use.
+  const savedSchema = z.object({
+    search: z.string(),
+    filters: z.array(z.object({ id: z.string(), value: z.unknown() })),
+    sorting: z.array(z.object({ id: z.string(), desc: z.boolean() })),
+    pagination: z.object({ pageIndex: z.int().min(0), pageSize: z.int().positive() }),
+    cards: z.boolean(),
+  });
+  const storageKey = $derived(persistKey && `data-table:${persistKey}`);
+  // Saving waits for the restore, so the first save can't overwrite what's stored with the defaults.
+  let restored = $state(false);
+
+  // After mounting: the server renders the defaults, and the stored state only exists in the browser.
+  onMount(() => {
+    try {
+      const stored = storageKey ? sessionStorage.getItem(storageKey) : null;
+      const saved = savedSchema.safeParse(JSON.parse(stored ?? 'null'));
+      if (saved.success) {
+        table.setGlobalFilter(saved.data.search);
+        table.setColumnFilters(saved.data.filters);
+        table.setSorting(saved.data.sorting);
+        table.setPagination(saved.data.pagination);
+        showCards = saved.data.cards;
+      }
+    } catch {
+      // Storage blocked (e.g. private mode) or unreadable: start fresh.
+    }
+    restored = true;
+  });
+
+  $effect(() => {
+    if (!storageKey || !restored) return;
+    const state = {
+      search: String(table.atoms.globalFilter.get() ?? ''),
+      filters: table.atoms.columnFilters.get(),
+      sorting: table.atoms.sorting.get(),
+      pagination: table.atoms.pagination.get(),
+      cards: showCards,
+    };
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      // Storage blocked or full: the state just isn't kept.
+    }
+  });
 </script>
 
 <div class="space-y-4">
-  <DataTableToolbar {table} {search} {filters}>
+  <DataTableToolbar {table} {search} {filters} viewOptions={!showCards}>
     {#if actions}{@render actions(selected)}{/if}
+    <!-- The cards have no column headers to sort by. -->
+    {#if card && showCards}<DataTableSort {table} />{/if}
     {#if card}
       {@const label = showCards ? m.data_table_list_view() : m.data_table_card_view()}
       <Button
@@ -109,7 +168,9 @@
       {#each table.getRowModel().rows as row (row.id)}
         {@render card(row.original)}
       {:else}
-        <p class="col-span-full h-24 content-center text-center text-sm">{m.data_table_no_results()}</p>
+        <div class="col-span-full flex min-h-24 items-center justify-center text-sm">
+          {#if empty}{@render empty()}{:else}{m.data_table_no_results()}{/if}
+        </div>
       {/each}
     </div>
   {:else}
@@ -142,7 +203,9 @@
             </Table.Row>
           {:else}
             <Table.Row>
-              <Table.Cell colspan={columns.length} class="h-24 text-center">{m.data_table_no_results()}</Table.Cell>
+              <Table.Cell colspan={columns.length} class="h-24 text-center">
+                {#if empty}{@render empty()}{:else}{m.data_table_no_results()}{/if}
+              </Table.Cell>
             </Table.Row>
           {/each}
         </Table.Body>

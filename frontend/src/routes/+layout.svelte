@@ -1,8 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import { page } from '$app/state';
+  import { navigating, page } from '$app/state';
   import { ChevronDown, CircleUser, Flag, LogIn, LogOut, Menu, UserPlus, Wrench, X } from '@lucide/svelte';
   import { ModeWatcher } from 'mode-watcher';
+  import { fade } from 'svelte/transition';
 
   import './layout.css';
   import favicon from '#lib/assets/favicon.svg';
@@ -149,6 +150,16 @@
       </div>
     </nav>
   </header>
+
+  <!-- Loading feedback while the next page's data loads; the delay keeps fast navigations from flashing it. -->
+  {#if navigating.to}
+    <div
+      class="fixed inset-x-0 top-0 z-50 h-0.5 animate-pulse bg-primary"
+      role="progressbar"
+      aria-label={m.loading()}
+      in:fade={{ delay: 150, duration: 150 }}
+    ></div>
+  {/if}
 
   <main class="grow">
     {@render children?.()}
