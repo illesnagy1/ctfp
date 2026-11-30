@@ -20,7 +20,7 @@
   const isSelf = $derived(page.data.user?.id === user.id);
   const banned = $derived(user.isBanned ?? false);
 
-  let banForm = $state<HTMLFormElement>();
+  let banForm: HTMLFormElement | undefined;
 
   // The edit dialog is mounted on demand, so a long table doesn't build a form per row, and fresh each time from the
   // row's data: the saved profile, reloaded after each save. It saves through the user page's action.

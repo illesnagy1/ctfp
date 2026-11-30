@@ -31,23 +31,21 @@
   // Kept for the browser session like the table's state (see persistKey), restored once mounted.
   const HIDE_SOLVED_KEY = 'challenges:hide-solved';
   let hideSolved = $state(false);
-  let restored = $state(false);
   onMount(() => {
     try {
       hideSolved = sessionStorage.getItem(HIDE_SOLVED_KEY) === 'true';
     } catch {
       // Storage blocked: start with everything shown.
     }
-    restored = true;
   });
-  $effect(() => {
-    if (!restored) return;
+  function setHideSolved(value: boolean) {
+    hideSolved = value;
     try {
-      sessionStorage.setItem(HIDE_SOLVED_KEY, String(hideSolved));
+      sessionStorage.setItem(HIDE_SOLVED_KEY, String(value));
     } catch {
       // Storage blocked: the choice just isn't kept.
     }
-  });
+  }
   const allSolved = $derived(solvedCount > 0 && solvedCount === data.challenges.length);
   const shown = $derived(hideSolved ? data.challenges.filter((c) => !c.solved) : data.challenges);
 
@@ -57,7 +55,7 @@
   );
 
   // Read by the details snippet while the dialog is open.
-  let toDelete = $state<ChallengeResponse[]>([]);
+  let toDelete = $state.raw<ChallengeResponse[]>([]);
 
   function askToDeleteMany(selected: ChallengeResponse[]) {
     toDelete = selected;
@@ -85,7 +83,7 @@
 
 {#snippet solvedToggle()}
   <div class="flex items-center gap-2">
-    <Switch id="hide-solved" bind:checked={hideSolved} />
+    <Switch id="hide-solved" bind:checked={() => hideSolved, setHideSolved} />
     <Label for="hide-solved">{m.challenges_hide_solved()}</Label>
   </div>
 {/snippet}

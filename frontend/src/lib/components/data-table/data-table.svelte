@@ -203,7 +203,7 @@
             </Table.Row>
           {:else}
             <Table.Row>
-              <Table.Cell colspan={columns.length} class="h-24 text-center">
+              <Table.Cell colspan={table.getVisibleLeafColumns().length} class="h-24 text-center">
                 {#if empty}{@render empty()}{:else}{m.data_table_no_results()}{/if}
               </Table.Cell>
             </Table.Row>

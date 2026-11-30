@@ -79,8 +79,7 @@
       </div>
       <div
         id="site-nav-links"
-        class:hidden={!menuOpen}
-        class="w-full md:flex md:w-auto md:flex-1 md:items-center md:justify-between"
+        class={['w-full md:flex md:w-auto md:flex-1 md:items-center md:justify-between', { hidden: !menuOpen }]}
       >
         <!-- Teams, Team and Notifications stay out of the nav until their pages exist. -->
         <div class="flex flex-col gap-2 md:flex-row md:items-center">
