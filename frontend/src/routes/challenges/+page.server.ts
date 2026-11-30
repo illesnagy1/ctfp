@@ -5,7 +5,7 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { deleteChallenges, deleteChallenge, listChallenges, createChallenge } from '#lib/api/index.js';
 import { isServerError, status } from '#lib/http.js';
 import { m } from '#lib/paraglide/messages.js';
-import { createChallengeSchema } from '#lib/schemas/challenge.js';
+import { challengeSchema } from '#lib/schemas/challenge.js';
 import { idSchema, idsSchema } from '#lib/schemas/ids.js';
 import { apiClient, call } from '#lib/server/api.js';
 import { apiFormError, parseForm } from '#lib/server/form.js';
@@ -21,7 +21,7 @@ export const load: PageServerLoad = async (event) => {
 
   return {
     challenges: data,
-    createForm: await superValidate(zod4(createChallengeSchema)),
+    createForm: await superValidate(zod4(challengeSchema)),
   };
 };
 
@@ -37,19 +37,10 @@ export const actions: Actions = {
   create: async (event) => {
     if (event.locals.user?.role !== 'ADMIN') error(status.FORBIDDEN, 'Admin access required');
 
-    const form = await superValidate(event, zod4(createChallengeSchema));
+    const form = await superValidate(event, zod4(challengeSchema));
     if (!form.valid) return fail(status.BAD_REQUEST, { form });
 
-    const { description, decayFun, decayValue, minValue, ...challenge } = form.data;
-    const decays = decayFun !== 'static';
-    const body = {
-      ...challenge,
-      description: description || null,
-      decayFun,
-      decayValue: decays ? decayValue : null,
-      minValue: decays ? minValue : null,
-    };
-    const { error: apiError, response } = await call(createChallenge({ client: apiClient(event), body }));
+    const { error: apiError, response } = await call(createChallenge({ client: apiClient(event), body: form.data }));
     // Titles are unique, so a conflict can only be the title.
     if (response.status === status.CONFLICT) return setError(form, 'title', m.validation_title_taken());
     if (!response.ok) return apiFormError(form, response, apiError, 'Creating challenge');

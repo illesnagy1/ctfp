@@ -29,6 +29,7 @@ class ChallengeEdgeCasesTest {
             val admin = registerAdmin("edge-challenge-admin")
             assertEquals(HttpStatusCode.Created, call(HttpMethod.Post, "/v1/challenges", admin, challenge("edge-one")).status)
             val id = challengeId("edge-one")
+            val created = Json.decodeFromString<ChallengeResponse>(call(HttpMethod.Get, "/v1/challenges/$id").bodyAsText())
 
             assertEquals(HttpStatusCode.NoContent, call(HttpMethod.Put, "/v1/challenges/$id", admin, challenge("edge-one-renamed")).status)
             val read = call(HttpMethod.Get, "/v1/challenges/$id")
@@ -36,6 +37,8 @@ class ChallengeEdgeCasesTest {
             val response = Json.decodeFromString<ChallengeResponse>(read.bodyAsText())
             assertEquals("edge-one-renamed", response.title)
             assertEquals(listOf("web"), response.categories)
+            assertEquals(created.createdAt, response.createdAt)
+            assertTrue(response.updatedAt > created.updatedAt, "${response.updatedAt} after ${created.updatedAt}")
 
             assertEquals(HttpStatusCode.NotFound, call(HttpMethod.Get, "/v1/challenges/${Int.MAX_VALUE}", admin).status)
             assertEquals(

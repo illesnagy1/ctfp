@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PencilIcon from '@lucide/svelte/icons/pencil';
   import PlusIcon from '@lucide/svelte/icons/plus';
   import { toast } from 'svelte-sonner';
   import { superForm, type Infer, type SuperValidated } from 'sveltekit-superforms';
@@ -15,16 +16,20 @@
   import { TagsInput } from '#lib/components/ui/tags-input/index.js';
   import { m } from '#lib/paraglide/messages.js';
   import { getLocale } from '#lib/paraglide/runtime.js';
-  import { createChallengeSchema, decayFunctions } from '#lib/schemas/challenge.js';
+  import { challengeSchema, decayFunctions } from '#lib/schemas/challenge.js';
   import { duration } from '#lib/time.js';
 
   import { decayLabel } from './scoring-labels.js';
 
   let {
     data,
+    edit = false,
     knownCategories = [],
   }: {
-    data: SuperValidated<Infer<typeof createChallengeSchema>>;
+    /** Empty to add a challenge; the saved one to edit it. */
+    data: SuperValidated<Infer<typeof challengeSchema>>;
+    /** Edits the challenge through the challenge page's `edit` action, instead of adding one with `create`. */
+    edit?: boolean;
     /** Categories already in use, offered as suggestions. */
     knownCategories?: string[];
   } = $props();
@@ -34,14 +39,17 @@
   // Created once from the initial data; superForm keeps it up to date itself.
   // svelte-ignore state_referenced_locally
   const form = superForm(data, {
-    validators: zod4Client(createChallengeSchema),
+    validators: zod4Client(challengeSchema),
     // JSON keeps the categories array and the numbers typed; the dialog needs JavaScript anyway.
     dataType: 'json',
+    // Editing keeps the saved values for next time; adding starts empty again (see onOpenChange).
+    resetForm: false,
     onUpdate({ form: result, result: { type } }) {
       // Field errors (e.g. a taken title) show inline; the rest as a toast. Stays open either way.
       if (result.message) toast.error(result.message);
       else if (type === 'success') {
-        toast.success(m.challenges_created({ title: result.data.title }));
+        const { title } = result.data;
+        toast.success(edit ? m.challenges_updated({ title }) : m.challenges_created({ title }));
         open = false;
       }
     },
@@ -53,23 +61,31 @@
   const { form: formData, enhance, submitting, delayed } = form;
 
   function onOpenChange(value: boolean) {
-    if (value) form.reset({ data: { publishAt: new Date().toISOString() } });
+    if (!value) return;
+    if (edit) form.reset({ newState: data.data });
+    else form.reset({ data: { publishAt: new Date().toISOString() } });
   }
 </script>
 
 <Dialog.Root bind:open {onOpenChange}>
   <Dialog.Trigger>
     {#snippet child({ props })}
-      <Button {...props}><PlusIcon />{m.challenges_create()}</Button>
+      {#if edit}
+        <Button {...props} variant="outline" size="sm"><PencilIcon />{m.challenges_edit()}</Button>
+      {:else}
+        <Button {...props}><PlusIcon />{m.challenges_create()}</Button>
+      {/if}
     {/snippet}
   </Dialog.Trigger>
   <!-- At most the screen's height; the fields scroll between the fixed title and buttons. -->
   <Dialog.Content class="flex max-h-11/12 flex-col sm:max-w-lg">
     <Dialog.Header>
-      <Dialog.Title>{m.challenges_create()}</Dialog.Title>
-      <Dialog.Description>{m.challenges_create_description()}</Dialog.Description>
+      <Dialog.Title>{edit ? m.challenges_edit() : m.challenges_create()}</Dialog.Title>
+      <Dialog.Description>
+        {edit ? m.challenges_edit_description() : m.challenges_create_description()}
+      </Dialog.Description>
     </Dialog.Header>
-    <form method="post" action="?/create" class="flex min-h-0 flex-col gap-4" use:enhance>
+    <form method="post" action={edit ? '?/edit' : '?/create'} class="flex min-h-0 flex-col gap-4" use:enhance>
       <!-- Padded so focus rings aren't clipped; the negative margin keeps the scrollbar at the dialog's edge. -->
       <div class="-mx-6 flex min-h-0 flex-col gap-4 overflow-y-auto px-6 py-1">
         <Form.Field {form} name="title">
@@ -85,7 +101,10 @@
           <Form.Control>
             {#snippet children({ props })}
               <Form.Label>{m.challenges_field_description()}</Form.Label>
-              <MarkdownEditor {...props} bind:value={$formData.description} />
+              <MarkdownEditor
+                {...props}
+                bind:value={() => $formData.description ?? '', (v) => ($formData.description = v)}
+              />
             {/snippet}
           </Form.Control>
           <Form.FieldErrors />
@@ -188,7 +207,13 @@
               <Form.Control>
                 {#snippet children({ props })}
                   <Form.Label>{m.challenges_field_decay_value()}</Form.Label>
-                  <Input {...props} type="number" min={0} step={1} bind:value={$formData.decayValue} />
+                  <Input
+                    {...props}
+                    type="number"
+                    min={0}
+                    step={1}
+                    bind:value={() => $formData.decayValue ?? null, (v) => ($formData.decayValue = v ?? null)}
+                  />
                 {/snippet}
               </Form.Control>
               <Form.FieldErrors />
@@ -197,7 +222,13 @@
               <Form.Control>
                 {#snippet children({ props })}
                   <Form.Label>{m.challenges_field_min_value()}</Form.Label>
-                  <Input {...props} type="number" min={0} step={1} bind:value={$formData.minValue} />
+                  <Input
+                    {...props}
+                    type="number"
+                    min={0}
+                    step={1}
+                    bind:value={() => $formData.minValue ?? null, (v) => ($formData.minValue = v ?? null)}
+                  />
                 {/snippet}
               </Form.Control>
               <Form.FieldErrors />
@@ -221,7 +252,9 @@
             <Button variant="outline" {...props}>{m.challenges_create_cancel()}</Button>
           {/snippet}
         </Dialog.Close>
-        <Form.Button disabled={$submitting} pending={$delayed}>{m.challenges_create_submit()}</Form.Button>
+        <Form.Button disabled={$submitting} pending={$delayed}>
+          {edit ? m.challenges_edit_submit() : m.challenges_create_submit()}
+        </Form.Button>
       </Dialog.Footer>
     </form>
   </Dialog.Content>

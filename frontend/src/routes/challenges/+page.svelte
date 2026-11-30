@@ -10,8 +10,8 @@
   import { submitAction } from '#lib/form-action.js';
   import { m } from '#lib/paraglide/messages.js';
 
+  import ChallengeDialog from './challenge-dialog.svelte';
   import { adminColumns, columns } from './columns.js';
-  import CreateChallengeDialog from './create-challenge-dialog.svelte';
   import DeleteCascadeWarning from './delete-cascade-warning.svelte';
 
   let { data } = $props();
@@ -74,7 +74,7 @@
       {/if}
     </div>
     {#if isAdmin}
-      <CreateChallengeDialog data={data.createForm} knownCategories={categories.map((c) => c.value)} />
+      <ChallengeDialog data={data.createForm} knownCategories={categories.map((c) => c.value)} />
     {/if}
   </div>
   <DataTable

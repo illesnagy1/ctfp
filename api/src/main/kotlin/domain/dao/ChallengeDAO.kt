@@ -5,13 +5,11 @@ import com.ctfp.domain.model.FlagTable
 import com.ctfp.domain.model.HintTable
 import com.ctfp.domain.model.SubmissionTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
-import org.jetbrains.exposed.v1.dao.IntEntity
-import org.jetbrains.exposed.v1.dao.IntEntityClass
 
 class ChallengeDAO(
     id: EntityID<Int>,
-) : IntEntity(id) {
-    companion object : IntEntityClass<ChallengeDAO>(ChallengeTable)
+) : TimestampedEntity(id, ChallengeTable) {
+    companion object : TimestampedEntityClass<ChallengeDAO>(ChallengeTable)
 
     var title by ChallengeTable.title
     var description by ChallengeTable.description
@@ -24,8 +22,6 @@ class ChallengeDAO(
     var decayValue by ChallengeTable.decayValue
     var minValue by ChallengeTable.minValue
     var decayFun by ChallengeTable.decayFun
-    var createdAt by ChallengeTable.createdAt
-    var updatedAt by ChallengeTable.updatedAt
 
     val hints by HintDAO referrersOn HintTable.challengeId
     val flags by FlagDAO referrersOn FlagTable.challengeId

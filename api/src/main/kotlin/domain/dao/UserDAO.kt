@@ -7,13 +7,11 @@ import com.ctfp.domain.model.TeamMemberTable
 import com.ctfp.domain.model.TeamTable
 import com.ctfp.domain.model.UserTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
-import org.jetbrains.exposed.v1.dao.IntEntity
-import org.jetbrains.exposed.v1.dao.IntEntityClass
 
 class UserDAO(
     id: EntityID<Int>,
-) : IntEntity(id) {
-    companion object : IntEntityClass<UserDAO>(UserTable)
+) : TimestampedEntity(id, UserTable) {
+    companion object : TimestampedEntityClass<UserDAO>(UserTable)
 
     var username by UserTable.username
     var email by UserTable.email
@@ -29,8 +27,6 @@ class UserDAO(
     var totpEnabled by UserTable.totpEnabled
     var soundEnabled by UserTable.soundEnabled
     var visibilitySettings by UserTable.visibilitySettings
-    var createdAt by UserTable.createdAt
-    var updatedAt by UserTable.updatedAt
     var version by UserTable.version
 
     var registrationCode by RegistrationCodeDAO optionalReferencedOn UserTable.codeId

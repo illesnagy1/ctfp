@@ -2,11 +2,8 @@ package com.ctfp.domain.model
 
 import com.ctfp.config.enum.UserRole
 import com.ctfp.dto.Limits
-import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
-import org.jetbrains.exposed.v1.datetime.CurrentTimestamp
-import org.jetbrains.exposed.v1.datetime.timestamp
 
-object UserTable : IntIdTable() {
+object UserTable : TimestampedTable() {
     val codeId = optReference("code_id", RegistrationCodeTable)
     val username = varchar("username", 64).uniqueIndex()
     val email = varchar("email", 255).uniqueIndex()
@@ -23,8 +20,6 @@ object UserTable : IntIdTable() {
     val soundEnabled = bool("sound_enabled").default(true)
 
     val visibilitySettings = text("visibility_settings").nullable()
-    val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
-    val updatedAt = timestamp("updated_at").defaultExpression(CurrentTimestamp)
 
     /** Goes up on every write to the account; its ETag, so a stale edit can be refused (If-Match, RFC 9110). */
     val version = integer("version").default(0)

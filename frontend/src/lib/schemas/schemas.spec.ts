@@ -3,7 +3,7 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { describe, expect, it } from 'vitest';
 
 import { changePasswordSchema, registerSchema, resetPasswordSchema } from './auth';
-import { createChallengeSchema } from './challenge';
+import { challengeSchema } from './challenge';
 import { createFlagSchema } from './flag';
 import { idsSchema } from './ids';
 import { settingsSchema, settingsUiSchema } from './settings';
@@ -75,7 +75,7 @@ describe('registerSchema', () => {
   });
 });
 
-describe('createChallengeSchema', () => {
+describe('challengeSchema', () => {
   const valid = {
     title: '  Warmup  ',
     description: '',
@@ -88,20 +88,57 @@ describe('createChallengeSchema', () => {
 
   // Bound form fields need real defaults; a `.transform()` leaves them undefined.
   it('has superforms defaults for every field', async () => {
-    const { data } = await superValidate(zod4(createChallengeSchema));
+    const { data } = await superValidate(zod4(challengeSchema));
     expect(Object.values(data)).not.toContain(undefined);
     expect(data.categories).toEqual([]);
     expect(data).toMatchObject({ baseValue: 100, decayFun: 'static' });
   });
 
+  it('takes a saved challenge as the edit form data, keeping only the request fields', async () => {
+    const saved = {
+      id: 1,
+      title: 'Warmup',
+      description: null,
+      isVisible: true,
+      publishAt: '2026-10-27T09:00:00Z',
+      maxAttempts: 0,
+      categories: ['web'],
+      timeLimit: 0,
+      baseValue: 50,
+      decayValue: null,
+      minValue: null,
+      decayFun: 'static' as const,
+      createdAt: '2026-10-27T09:00:00Z',
+    };
+    const form = await superValidate(saved, zod4(challengeSchema));
+    expect(form.valid).toBe(true);
+    expect(form.data).not.toHaveProperty('id');
+    expect(form.data).toMatchObject({ description: null, baseValue: 50, decayValue: null });
+  });
+
+  it('blanks become none, and a static value drops its decay limits', () => {
+    const result = challengeSchema.parse({
+      ...valid,
+      description: '  ',
+      decayFun: 'static',
+      decayValue: 5,
+      minValue: 1,
+    });
+    expect(result).toMatchObject({ description: null, decayValue: null, minValue: null });
+  });
+
+  it('requires the decay limits when the value decays', () => {
+    expect(issuePaths(challengeSchema.safeParse({ ...valid, decayFun: 'linear' }))).toEqual(['decayValue', 'minValue']);
+  });
+
   it('only checks the minimum against the value when the value decays', () => {
     const scoring = { ...valid, baseValue: 50, decayValue: 5, minValue: 80 };
-    expect(createChallengeSchema.safeParse({ ...scoring, decayFun: 'static' }).success).toBe(true);
-    expect(issuePaths(createChallengeSchema.safeParse({ ...scoring, decayFun: 'linear' }))).toEqual(['minValue']);
+    expect(challengeSchema.safeParse({ ...scoring, decayFun: 'static' }).success).toBe(true);
+    expect(issuePaths(challengeSchema.safeParse({ ...scoring, decayFun: 'linear' }))).toEqual(['minValue']);
   });
 
   it('trims the title and drops duplicate categories', () => {
-    const result = createChallengeSchema.parse(valid);
+    const result = challengeSchema.parse(valid);
     expect(result.title).toBe('Warmup');
     expect(result.categories).toEqual(['web', 'crypto']);
   });
@@ -112,7 +149,7 @@ describe('createChallengeSchema', () => {
     ['maxAttempts', -1],
     ['timeLimit', 1.5],
   ])('rejects an invalid %s', (field, value) => {
-    expect(issuePaths(createChallengeSchema.safeParse({ ...valid, [field]: value }))).toContain(field);
+    expect(issuePaths(challengeSchema.safeParse({ ...valid, [field]: value }))).toContain(field);
   });
 });
 
@@ -203,7 +240,7 @@ describe('messages', () => {
       '3–64 characters: letters, numbers, ".", "_" or "-"',
     ]);
     expect(messages(editUserSchema.safeParse({ ...valid, email: 'nope' }))).toEqual(['Enter a valid email address']);
-    expect(messages(createChallengeSchema.safeParse({ title: '' }))).toContain('Required');
+    expect(messages(challengeSchema.safeParse({ title: '' }))).toContain('Required');
     expect(
       messages(registerSchema.safeParse({ username: 'player', email: 'p@example.com', password: 'short' })),
     ).toContain('At least 8 characters');

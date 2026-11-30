@@ -11,9 +11,11 @@ import {
   createFlag,
   startChallenge,
   submitFlag,
+  updateChallenge,
 } from '#lib/api/index.js';
 import { status } from '#lib/http.js';
 import { m } from '#lib/paraglide/messages.js';
+import { challengeSchema } from '#lib/schemas/challenge.js';
 import { createFlagSchema, submitFlagSchema, type SubmitFlagResult } from '#lib/schemas/flag.js';
 import { idSchema } from '#lib/schemas/ids.js';
 import { apiClient, call } from '#lib/server/api.js';
@@ -52,7 +54,10 @@ export const load: PageServerLoad = async (event) => {
     files: files.data ?? [],
     descriptionHtml,
     flags: flags?.data,
-    // Two superforms on one page, so each needs its own id.
+    // Several superforms on one page, so each needs its own id.
+    editForm: isAdmin
+      ? await superValidate(data, zod4(challengeSchema), { id: 'edit-challenge', errors: false })
+      : undefined,
     createFlagForm: isAdmin ? await superValidate(zod4(createFlagSchema), { id: 'create-flag' }) : undefined,
     submitFlagForm: event.locals.user ? await superValidate(zod4(submitFlagSchema), { id: 'submit-flag' }) : undefined,
   };
@@ -94,6 +99,21 @@ export const actions: Actions = {
       attemptsLeft: data.attemptsLeft ?? null,
     };
     return message(form, result);
+  },
+
+  edit: async (event) => {
+    if (event.locals.user?.role !== 'ADMIN') error(status.FORBIDDEN, 'Admin access required');
+
+    const form = await superValidate(event, zod4(challengeSchema));
+    if (!form.valid) return fail(status.BAD_REQUEST, { form });
+
+    const { error: apiError, response } = await call(
+      updateChallenge({ client: apiClient(event), path: { id: event.params.id }, body: form.data }),
+    );
+    // Titles are unique, so a conflict can only be the title.
+    if (response.status === status.CONFLICT) return setError(form, 'title', m.validation_title_taken());
+    if (!response.ok) return apiFormError(form, response, apiError, 'Updating challenge');
+    return { form };
   },
 
   createFlag: async (event) => {

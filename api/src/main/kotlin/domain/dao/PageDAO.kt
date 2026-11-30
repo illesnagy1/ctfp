@@ -2,13 +2,11 @@ package com.ctfp.domain.dao
 
 import com.ctfp.domain.model.PageTable
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
-import org.jetbrains.exposed.v1.dao.IntEntity
-import org.jetbrains.exposed.v1.dao.IntEntityClass
 
 class PageDAO(
     id: EntityID<Int>,
-) : IntEntity(id) {
-    companion object : IntEntityClass<PageDAO>(PageTable)
+) : TimestampedEntity(id, PageTable) {
+    companion object : TimestampedEntityClass<PageDAO>(PageTable)
 
     var title by PageTable.title
     var route by PageTable.route
@@ -18,6 +16,4 @@ class PageDAO(
     var body by PageTable.body
     var isHidden by PageTable.isHidden
     var isPrivate by PageTable.isPrivate
-    var createdAt by PageTable.createdAt
-    var updatedAt by PageTable.updatedAt
 }

@@ -16,6 +16,7 @@
   import { getLocale } from '#lib/paraglide/runtime.js';
   import { duration } from '#lib/time.js';
 
+  import ChallengeDialog from '../challenge-dialog.svelte';
   import { scoringLabel } from '../scoring-labels.js';
   import ChallengeFiles from './challenge-files.svelte';
   import ChallengeFlags from './challenge-flags.svelte';
@@ -63,7 +64,10 @@
         <DataTableBadgesCell badges={challenge.categories} />
       {/if}
       <Card.Action>
-        <Badge>{m.challenge_points({ value: challenge.value ?? 0 })}</Badge>
+        <div class="flex items-center gap-2">
+          <Badge>{m.challenge_points({ value: challenge.value ?? 0 })}</Badge>
+          {#if data.editForm}<ChallengeDialog data={data.editForm} edit />{/if}
+        </div>
       </Card.Action>
     </Card.Header>
     <Card.Content>
