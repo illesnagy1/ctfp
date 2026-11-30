@@ -120,6 +120,7 @@ tasks.register<JavaExec>("generateOpenApi") {
         layout.projectDirectory
             .file("openapi.json")
             .asFile.path,
+        project.version.toString(),
     )
 }
 

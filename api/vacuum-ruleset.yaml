@@ -1,0 +1,14 @@
+# The recommended rules, without those that ask for documentation the spec doesn't aim for yet.
+extends: [[vacuum:oas, recommended]]
+rules:
+  # Docs coverage: examples, a description on every operation, parameter and component, and tags.
+  oas3-missing-example: off
+  operation-description: off
+  oas3-parameter-description: off
+  component-description: off
+  description-duplication: off
+  operation-tags: off
+  # The api runs behind the frontend at whatever origin it's deployed to; the generated client sets its own base URL.
+  oas3-api-servers: off
+  # Deliberate: bulk deletes take the ids as the body, and deleting your account takes your password.
+  no-request-body: off

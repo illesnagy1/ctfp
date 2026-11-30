@@ -1,0 +1,3 @@
+# vacuum (OpenAPI linter) settings for openapi.json, read when run from api/: `vacuum lint openapi.json`.
+ruleset: vacuum-ruleset.yaml
+fail-severity: warn

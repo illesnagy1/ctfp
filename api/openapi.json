@@ -2,7 +2,8 @@
     "openapi": "3.1.1",
     "info": {
         "title": "CTFP API",
-        "version": "1.0.0"
+        "version": "1.0.0-SNAPSHOT",
+        "description": "The CTFP capture-the-flag platform: challenges, flag submissions, scoring, users and teams. Errors are RFC 9457 problem details."
     },
     "paths": {
         "/v1/challenges": {

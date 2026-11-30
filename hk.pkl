@@ -31,6 +31,12 @@ local linters = new Mapping<String, Step | Group> {
     glob = List("**/*.kt", "**/*.kts", "config/detekt*")
     check = "./gradlew detekt --console=plain -q"
   }
+  // Settings and rules in api/vacuum.conf.yaml.
+  ["vacuum"] = new Step {
+    dir = "api"
+    glob = List("openapi.json", "vacuum*.yaml")
+    check = "vacuum lint --no-banner --details --no-style openapi.json"
+  }
 
   // frontend
   ["frontend"] = new Group {
@@ -43,8 +49,8 @@ local linters = new Mapping<String, Step | Group> {
   }
 }
 
-// generated files
-exclude = List("api/docs/**", "api/openapi.json", "frontend/src/lib/api/**")
+// generated files; api/openapi.json stays in for vacuum (and the hygiene checks are harmless on it)
+exclude = List("api/docs/**", "frontend/src/lib/api/**")
 
 steps = linters
 

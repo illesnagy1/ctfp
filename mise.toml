@@ -13,6 +13,7 @@ zizmor = "1.33.1"
 kingfisher = "v2.20.0"
 trivy = "0.76.2"
 rumdl = "v0.3.10"
+vacuum = "0.43.0"
 
 [settings]
 lockfile = true

@@ -21,11 +21,17 @@ private val json =
         explicitNulls = false
     }
 
+private const val API_DESCRIPTION =
+    "The CTFP capture-the-flag platform: challenges, flag submissions, scoring, users and teams. " +
+        "Errors are RFC 9457 problem details."
+
 /**
- * Writes the OpenAPI documentation to the given path. Run with `./gradlew generateOpenApi`.
+ * Writes the OpenAPI documentation to the path in [args], with the api version after it. Run with
+ * `./gradlew generateOpenApi`, which passes the Gradle project's version.
  */
 fun main(args: Array<String>) {
-    val output = File(args.single())
+    val (path, version) = args
+    val output = File(path)
 
     testApplication {
         environment {
@@ -49,7 +55,7 @@ fun main(args: Array<String>) {
             OpenApiDocSource
                 .Routing(
                     serializeModel = { json.encodeToString(OpenApiDoc.serializer(), it) },
-                ).read(application, OpenApiDoc(info = OpenApiInfo("CTFP API", "1.0.0")))
+                ).read(application, OpenApiDoc(info = OpenApiInfo("CTFP API", version, description = API_DESCRIPTION)))
 
         checkOperationIds(doc.content)
         output.writeText(doc.content)
