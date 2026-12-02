@@ -464,9 +464,9 @@ backend = "npm:dclint"
 specifiers = ["3.1.0"]
 
 [[tools."pipx:compose-lint"]]
-version = "1.10.1"
+version = "1.11.0"
 backend = "pipx:compose-lint"
-specifiers = ["1.10.1"]
+specifiers = ["1.11.0"]
 
 [[tools.pkl]]
 version = "0.33.1"
