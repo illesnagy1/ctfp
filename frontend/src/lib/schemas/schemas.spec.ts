@@ -6,7 +6,7 @@ import { changePasswordSchema, registerSchema, resetPasswordSchema } from './aut
 import { challengeSchema } from './challenge';
 import { createFlagSchema } from './flag';
 import { idsSchema } from './ids';
-import { settingsSchema, settingsUiSchema } from './settings';
+import { adaptSettings, settingsSchema, settingsUiSchema } from './settings';
 import { createUserSchema, editUserSchema, setBannedSchema } from './user';
 
 const issuePaths = (result: { success: boolean; error?: { issues: { path: PropertyKey[] }[] } }) =>
@@ -186,6 +186,10 @@ describe('settingsSchema', () => {
     expect(issuePaths(settingsSchema.safeParse({ ...valid, ctfName: 'x'.repeat(65) }))).toEqual(['ctfName']);
     expect(issuePaths(settingsSchema.safeParse({ ...valid, maxTeamSize: 0 }))).toEqual(['maxTeamSize']);
     expect(issuePaths(settingsSchema.safeParse({ ...valid, maxTeamSize: 1.5 }))).toEqual(['maxTeamSize']);
+    expect(settingsSchema.safeParse({ ...valid, ctfDescription: null }).success).toBe(true);
+    expect(issuePaths(settingsSchema.safeParse({ ...valid, ctfDescription: 'x'.repeat(301) }))).toEqual([
+      'ctfDescription',
+    ]);
   });
 
   it('takes the CTF times as UTC date-times or empty', () => {
@@ -194,10 +198,34 @@ describe('settingsSchema', () => {
     expect(issuePaths(settingsSchema.safeParse({ ...valid, startsAt: 'tomorrow' }))).toEqual(['startsAt']);
   });
 
+  it('gives the form each nullable setting as one plain field', () => {
+    const { schema, validator } = adaptSettings();
+    expect(schema.properties?.ctfDescription).toMatchObject({ type: ['string', 'null'], maxLength: 300 });
+    expect(schema.properties?.startsAt).toMatchObject({ type: ['string', 'null'], format: 'date-time' });
+    expect(JSON.stringify(schema)).not.toContain('anyOf');
+    // Still validated by the nullable zod schemas: null (saved), left out (emptied) and a value all pass.
+    const validate = validator().validateFormValue;
+    for (const ctfDescription of [null, undefined, 'About it']) {
+      expect(validate(schema, { ...valid, ctfDescription }).errors).toBeUndefined();
+    }
+    expect(validate(schema, { ...valid, ctfDescription: 'x'.repeat(301) }).errors).toBeDefined();
+  });
+
   it('labels every setting', () => {
     const ui = settingsUiSchema();
-    expect(Object.keys(ui)).toEqual([...Object.keys(valid), 'startsAt', 'endsAt', 'freezeAt']);
-    expect(ui).toMatchObject({ maxTeamSize: { 'ui:options': { title: 'Max team size' } } });
+    expect(Object.keys(ui)).toEqual([
+      'ctfName',
+      'ctfDescription',
+      'registrationOpen',
+      'maxTeamSize',
+      'startsAt',
+      'endsAt',
+      'freezeAt',
+    ]);
+    expect(ui).toMatchObject({
+      maxTeamSize: { 'ui:options': { title: 'Max team size' } },
+      ctfDescription: { 'ui:components': { textWidget: 'textareaWidget' } },
+    });
   });
 });
 

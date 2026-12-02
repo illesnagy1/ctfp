@@ -45,7 +45,7 @@
           table.setPageSize(Number(value));
         }}
       >
-        <Select.Trigger class="h-8 w-17.5">
+        <Select.Trigger class="h-8 w-17.5" aria-label={m.data_table_rows_per_page()}>
           {pageSize.toString()}
         </Select.Trigger>
         <Select.Content side="top">

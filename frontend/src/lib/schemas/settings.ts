@@ -1,4 +1,6 @@
 import type { UiSchemaRoot } from '@sjsf/form';
+import type { SchemaDefinition } from '@sjsf/form/core';
+import { adapt } from '@sjsf/zod4-validator/classic';
 import { z } from 'zod';
 
 import type { Settings } from '#lib/api/index.js';
@@ -16,6 +18,31 @@ export const settingsSchema = z
   .fromJSONSchema(settingsJsonSchema as unknown as Parameters<typeof z.fromJSONSchema>[0])
   .pipe(z.custom<Settings>());
 
+/**
+ * The settings form's validator and schema, for the page and its action. zod writes a nullable setting as
+ * `anyOf: [<type>, {type: 'null'}]`, which sjsf shows as a picker between the two ("option 1", "option 2"); merged
+ * into `type: [<type>, 'null']` it's one plain field, and an emptied one is left out, which the api stores as null.
+ * The property keeps its own `$id`, by which the validator finds its (nullable) zod schema.
+ */
+export function adaptSettings() {
+  const adapted = adapt(settingsSchema);
+  const properties = Object.fromEntries(
+    Object.entries(adapted.schema.properties ?? {}).map(([key, property]) => [key, mergeNullable(property)]),
+  );
+  return { ...adapted, schema: { ...adapted.schema, properties } };
+}
+
+function mergeNullable(property: SchemaDefinition): SchemaDefinition {
+  if (typeof property === 'boolean' || property.anyOf?.length !== 2) return property;
+  const [value, nil] = property.anyOf;
+  if (typeof value === 'boolean' || typeof nil === 'boolean' || nil.type !== 'null' || typeof value.type !== 'string') {
+    return property;
+  }
+  const { anyOf: _anyOf, ...outer } = property;
+  const { $id: _id, ...inner } = value;
+  return { ...inner, ...outer, type: [value.type, 'null'] };
+}
+
 const messages: Record<string, unknown> = m;
 
 /** The message [key] if there is one; looked up by name, so a missing one falls back instead of failing the build. */
@@ -31,6 +58,11 @@ const humanize = (key: string) =>
     .replace(/^./, (c) => c.toUpperCase())
     .trim();
 
+/** Widgets other than the type's default, by field. */
+const components: Record<string, UiSchemaRoot> = {
+  ctfDescription: { 'ui:components': { textWidget: 'textareaWidget' } },
+};
+
 /**
  * Labels and help texts in the current locale: `settings_<key>` and `settings_<key>_description` messages, falling
  * back to the key and the schema's (English) description. Call it where it renders, not at module level.
@@ -40,6 +72,7 @@ export function settingsUiSchema(): UiSchemaRoot {
     Object.entries(settingsJsonSchema.properties).map(([key, property]) => [
       key,
       {
+        ...components[key],
         'ui:options': {
           title: translate(`settings_${key}`) ?? humanize(key),
           description: translate(`settings_${key}_description`) ?? property.description,

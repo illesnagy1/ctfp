@@ -47,7 +47,13 @@
   setShadcnThemeContext();
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
+<svelte:head>
+  <title>{data.ctfName}</title>
+  {#if data.ctfDescription}
+    <meta name="description" content={data.ctfDescription} />
+  {/if}
+  <link rel="icon" href={favicon} />
+</svelte:head>
 
 <!-- Its no-flash theme script is in app.html, where it gets the CSP nonce (hooks.server.ts fills it in). -->
 <ModeWatcher disableHeadScriptInjection />

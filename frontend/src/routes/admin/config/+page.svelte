@@ -1,11 +1,10 @@
 <script lang="ts">
   import { BasicForm } from '@sjsf/form';
   import { createMeta, setupSvelteKitForm } from '@sjsf/sveltekit3/client';
-  import { adapt } from '@sjsf/zod4-validator/classic';
   import { toast } from 'svelte-sonner';
 
   import { m } from '#lib/paraglide/messages.js';
-  import { settingsSchema, settingsUiSchema } from '#lib/schemas/settings.js';
+  import { adaptSettings, settingsUiSchema } from '#lib/schemas/settings.js';
   import * as defaults from '#lib/sjsf/defaults.js';
 
   import type { ActionData, PageData } from './$types';
@@ -15,8 +14,10 @@
   // Every field comes from the api's Settings schema; see src/lib/schemas/settings.ts.
   const { form } = setupSvelteKitForm(meta, {
     ...defaults,
-    ...adapt(settingsSchema),
+    ...adaptSettings(),
     uiSchema: settingsUiSchema(),
+    // On success sjsf resets the form, to the values it was created with: the ones before this save.
+    reset: false,
     onSuccess: (result) => {
       if (result.type === 'success') toast.success(m.settings_saved());
     },

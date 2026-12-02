@@ -7057,6 +7057,14 @@
                         "maxLength": 64,
                         "minLength": 1
                     },
+                    "ctfDescription": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Shown by search engines and link previews.",
+                        "maxLength": 300
+                    },
                     "registrationOpen": {
                         "type": "boolean",
                         "description": "Whether new players can create accounts."

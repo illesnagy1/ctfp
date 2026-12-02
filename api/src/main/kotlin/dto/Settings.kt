@@ -15,6 +15,9 @@ data class Settings(
     @JsonSchema.MinLength(1)
     @JsonSchema.MaxLength(MAX_CTF_NAME_LENGTH)
     val ctfName: String = "CTFP",
+    @JsonSchema.Description("Shown by search engines and link previews.")
+    @JsonSchema.MaxLength(MAX_CTF_DESCRIPTION_LENGTH)
+    val ctfDescription: String? = null,
     @JsonSchema.Description("Whether new players can create accounts.")
     val registrationOpen: Boolean = true,
     @JsonSchema.Description("The most players a team can have.")
@@ -30,6 +33,7 @@ data class Settings(
 ) {
     companion object {
         const val MAX_CTF_NAME_LENGTH = 64
+        const val MAX_CTF_DESCRIPTION_LENGTH = 300
         const val MAX_TEAM_SIZE = 100
     }
 }

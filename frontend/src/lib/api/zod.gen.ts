@@ -279,6 +279,7 @@ export const zRegistrationCodeRequest = z.object({
  */
 export const zSettings = z.object({
   ctfName: z.string().min(1).max(64).optional(),
+  ctfDescription: z.string().max(300).nullish(),
   registrationOpen: z.boolean().optional(),
   maxTeamSize: z.int().gte(1).lte(100).optional(),
   startsAt: z.iso.datetime().nullish(),

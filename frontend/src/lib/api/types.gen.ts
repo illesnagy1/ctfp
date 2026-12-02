@@ -346,6 +346,10 @@ export type Settings = {
    */
   ctfName?: string;
   /**
+   * Shown by search engines and link previews.
+   */
+  ctfDescription?: string | null;
+  /**
    * Whether new players can create accounts.
    */
   registrationOpen?: boolean;

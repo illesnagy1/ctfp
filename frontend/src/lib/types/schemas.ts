@@ -5,6 +5,11 @@ export const settingsJsonSchema = {
   title: 'Settings',
   properties: {
     ctfName: { type: 'string', description: 'Shown in the page title and the header.', maxLength: 64, minLength: 1 },
+    ctfDescription: {
+      type: ['string', 'null'],
+      description: 'Shown by search engines and link previews.',
+      maxLength: 300,
+    },
     registrationOpen: { type: 'boolean', description: 'Whether new players can create accounts.' },
     maxTeamSize: { type: 'integer', description: 'The most players a team can have.', maximum: 100, minimum: 1 },
     startsAt: {

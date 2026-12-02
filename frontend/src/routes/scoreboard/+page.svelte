@@ -15,7 +15,6 @@
   <h1 class="pb-4 text-2xl font-semibold tracking-tight">{m.scoreboard_title()}</h1>
 
   <Table.Root>
-    <Table.Caption>{m.scoreboard_caption()}</Table.Caption>
     <Table.Header>
       <Table.Row>
         <Table.Head>{m.scoreboard_rank()}</Table.Head>

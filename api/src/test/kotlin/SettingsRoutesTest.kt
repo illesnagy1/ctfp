@@ -59,10 +59,10 @@ class SettingsRoutesTest {
             // Settings are global; put back exactly what was there.
             val previous = call(HttpMethod.Get, "/v1/settings").bodyAsText()
             try {
-                val body = """{"ctfName":"Renamed","registrationOpen":false,"maxTeamSize":7}"""
+                val body = """{"ctfName":"Renamed","ctfDescription":"About it","registrationOpen":false,"maxTeamSize":7}"""
                 val updated = call(HttpMethod.Put, "/v1/admin/settings", admin, body)
                 assertEquals(HttpStatusCode.OK, updated.status)
-                val expected = Settings(ctfName = "Renamed", registrationOpen = false, maxTeamSize = 7)
+                val expected = Settings(ctfName = "Renamed", ctfDescription = "About it", registrationOpen = false, maxTeamSize = 7)
                 assertEquals(expected, Json.decodeFromString<Settings>(updated.bodyAsText()))
                 // Public read sees it too.
                 assertEquals(expected, Json.decodeFromString<Settings>(call(HttpMethod.Get, "/v1/settings").bodyAsText()))
