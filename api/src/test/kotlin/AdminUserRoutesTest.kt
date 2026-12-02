@@ -139,7 +139,7 @@ class AdminUserRoutesTest {
                     """{"$adminId":${update("self-demote-admin", "USER")},"$targetId":${update("promote-target", "ADMIN")}}""",
                 )
             assertEquals(HttpStatusCode.BadRequest, bulk.status)
-            assertEquals(false, "\"role\":\"ADMIN\"" in client.get("/v1/admin/users/$targetId") { bearerAuth(admin) }.bodyAsText())
+            assertEquals(false, """"role":"ADMIN"""" in client.get("/v1/admin/users/$targetId") { bearerAuth(admin) }.bodyAsText())
 
             // Saving their own account unchanged still works.
             assertEquals(HttpStatusCode.NoContent, put("/v1/admin/users/$adminId", admin, update("self-demote-admin", "ADMIN")).status)

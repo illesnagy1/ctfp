@@ -10,4 +10,8 @@ object HintTable : IntIdTable() {
     val body = text("body")
     val cost = integer("cost").default(0)
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
+
+    init {
+        index("idx_hint_challenge", false, challengeId)
+    }
 }

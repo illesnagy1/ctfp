@@ -43,7 +43,7 @@ class SettingsServiceTest {
     @Test
     fun `missing keys fall back to defaults`() {
         file.parent.toFile().mkdirs()
-        file.writeText("ctfName = \"Partial\"\n")
+        file.writeText("""ctfName = "Partial"""")
 
         assertEquals(Settings(ctfName = "Partial"), SettingsService(file).getSettings())
     }

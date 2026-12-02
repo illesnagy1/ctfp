@@ -23,6 +23,7 @@ import { apiClient, call } from '#lib/server/api.js';
 import { apiFormError } from '#lib/server/form.js';
 import { problemMessage } from '#lib/server/problem.js';
 import {
+  createSession,
   currentSessionId,
   deleteSession,
   listSessions,
@@ -168,14 +169,18 @@ export const actions: Actions = {
     form.data = { currentPassword: '', newPassword: '', confirmPassword: '' };
     if (!form.valid) return fail(status.BAD_REQUEST, { form });
 
-    const { error: apiError, response } = await call(
-      changePassword({ client: apiClient(event), body: { currentPassword, newPassword } }),
-    );
+    const {
+      data,
+      error: apiError,
+      response,
+    } = await call(changePassword({ client: apiClient(event), body: { currentPassword, newPassword } }));
     if (response.status === status.FORBIDDEN) {
       return setError(form, 'currentPassword', m.account_password_wrong());
     }
-    if (apiError) return apiFormError(form, response, apiError, 'Changing password');
-    // Whoever else is signed in, possibly with the old password, is signed out; this browser stays.
+    if (apiError || !data) return apiFormError(form, response, apiError, 'Changing password');
+    // The change revoked every token, this browser's too: it carries on in a new session with the new token, and
+    // whoever else is signed in, possibly with the old password, is signed out.
+    await createSession(event, data);
     await revokeOtherSessions(user.id, event.cookies);
     return { form };
   },

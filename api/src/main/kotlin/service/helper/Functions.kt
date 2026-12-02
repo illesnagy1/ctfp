@@ -3,8 +3,11 @@ package com.ctfp.service.helper
 import com.ctfp.config.enum.UserRole
 import com.ctfp.domain.dao.TeamDAO
 import com.ctfp.domain.dao.UserDAO
+import com.ctfp.domain.model.HintUnlockTable
+import com.ctfp.domain.model.MagicLinkTable
 import com.ctfp.domain.model.PasswordResetTokenTable
 import com.ctfp.domain.model.SubmissionTable
+import com.ctfp.domain.model.TeamMemberTable
 import com.ctfp.domain.model.TeamTable
 import com.ctfp.domain.model.UserTable
 import com.ctfp.dto.etag
@@ -68,5 +71,8 @@ fun deleteAccount(user: UserDAO) {
     }
     SubmissionTable.deleteWhere { SubmissionTable.userId eq user.id }
     PasswordResetTokenTable.deleteWhere { PasswordResetTokenTable.userId eq user.id }
+    HintUnlockTable.deleteWhere { HintUnlockTable.userId eq user.id }
+    TeamMemberTable.deleteWhere { TeamMemberTable.userId eq user.id }
+    MagicLinkTable.deleteWhere { MagicLinkTable.userId eq user.id }
     user.delete()
 }

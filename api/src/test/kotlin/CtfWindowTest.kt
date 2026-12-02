@@ -29,11 +29,13 @@ class CtfWindowTest {
         settings: String,
         block: suspend () -> Unit,
     ) {
+        // Settings are global; put back exactly what was there, not just the name.
+        val previous = call(HttpMethod.Get, "/v1/settings").bodyAsText()
         assertEquals(HttpStatusCode.OK, call(HttpMethod.Put, "/v1/admin/settings", admin, settings).status)
         try {
             block()
         } finally {
-            call(HttpMethod.Put, "/v1/admin/settings", admin, """{"ctfName":"CTFP"}""")
+            call(HttpMethod.Put, "/v1/admin/settings", admin, previous)
         }
     }
 

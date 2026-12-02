@@ -11,6 +11,7 @@ import com.ctfp.dto.UserUpdateRequest
 import com.ctfp.dto.etag
 import com.ctfp.plugins.AuthRateLimit
 import com.ctfp.plugins.authenticated
+import com.ctfp.service.AuthService
 import com.ctfp.service.SubmissionService
 import com.ctfp.service.UserService
 import io.ktor.http.HttpHeaders
@@ -40,6 +41,7 @@ import kotlinx.serialization.json.JsonObject
 fun Route.user(
     service: UserService,
     submissions: SubmissionService,
+    auth: AuthService,
 ) {
     authenticated {
         route("/users") {
@@ -69,12 +71,14 @@ fun Route.user(
                     service.deleteMe(call.principal.id, call.receive<DeleteAccountRequest>().password)
                     call.respond(HttpStatusCode.NoContent)
                 }.operation("deleteMe", BadRequest, Unauthorized, Forbidden, NotFound, Conflict)
-                // Rate limited like logins: it checks the current password.
+                // Rate limited like logins: it checks the current password. The change revokes every token issued
+                // before it, the caller's too, so it answers with a new one.
                 rateLimit(AuthRateLimit) {
                     post("password") {
                         val request = call.receive<ChangePasswordRequest>()
                         service.changePassword(call.principal.id, request.currentPassword, request.newPassword)
-                        call.respond(HttpStatusCode.NoContent)
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        call.respond(auth.reissue(call.principal.id))
                     }.operation("changePassword", BadRequest, Unauthorized, Forbidden, NotFound)
                 }
                 get("export") {

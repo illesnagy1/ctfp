@@ -61,10 +61,11 @@ fun Application.configureRouting() {
         val submissionService = SubmissionService(challengeService)
         val mail = environment.config.mailConfig()
         val passwordResets = PasswordResetService(hasher, mailSender(mail), mail.publicUrl, this@configureRouting)
+        val authService = AuthService(environment.config.jwtConfig(), hasher, settingsService)
 
         route("v1") {
             challenge(challengeService)
-            auth(AuthService(environment.config.jwtConfig(), hasher, settingsService), passwordResets)
+            auth(authService, passwordResets)
             emailTemplate(EmailTemplateService())
             file(FileService(storage, challengeService, uploads.maxBytes))
             flag(FlagService())
@@ -76,7 +77,7 @@ fun Application.configureRouting() {
             submission(submissionService)
             scoreboard(ScoreboardService(settingsService::getSettings))
             team(TeamService())
-            user(userService, submissionService)
+            user(userService, submissionService, authService)
             adminUser(AdminUserService(hasher))
         }
     }

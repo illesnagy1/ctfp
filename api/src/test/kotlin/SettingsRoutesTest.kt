@@ -1,6 +1,7 @@
 package com.ctfp
 
 import com.ctfp.dto.AuthResponse
+import com.ctfp.dto.Settings
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -8,6 +9,7 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
@@ -46,5 +48,28 @@ class SettingsRoutesTest {
                         setBody(body)
                     }.status,
             )
+        }
+
+    @Test
+    fun `an admin update is returned and persists`() =
+        testApplication {
+            configure()
+            startApplication()
+            val admin = registerAdmin("settings-admin")
+            // Settings are global; put back exactly what was there.
+            val previous = call(HttpMethod.Get, "/v1/settings").bodyAsText()
+            try {
+                val body = """{"ctfName":"Renamed","registrationOpen":false,"maxTeamSize":7}"""
+                val updated = call(HttpMethod.Put, "/v1/admin/settings", admin, body)
+                assertEquals(HttpStatusCode.OK, updated.status)
+                val expected = Settings(ctfName = "Renamed", registrationOpen = false, maxTeamSize = 7)
+                assertEquals(expected, Json.decodeFromString<Settings>(updated.bodyAsText()))
+                // Public read sees it too.
+                assertEquals(expected, Json.decodeFromString<Settings>(call(HttpMethod.Get, "/v1/settings").bodyAsText()))
+            } finally {
+                call(HttpMethod.Put, "/v1/admin/settings", admin, previous)
+            }
+            val restored = call(HttpMethod.Get, "/v1/settings").bodyAsText()
+            assertEquals(Json.decodeFromString<Settings>(previous), Json.decodeFromString<Settings>(restored))
         }
 }

@@ -6,7 +6,6 @@ import com.ctfp.domain.model.FlagTable
 import com.ctfp.domain.model.HintTable
 import com.ctfp.domain.model.HintUnlockTable
 import com.ctfp.domain.model.SubmissionTable
-import com.ctfp.domain.model.TeamTable
 import com.ctfp.domain.model.UserTable
 import com.ctfp.dto.ChallengeResponse
 import io.ktor.client.request.bearerAuth
@@ -23,7 +22,6 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -161,33 +159,34 @@ class ChallengeRoutesTest {
             create(challenge("cascading"), admin)
             val id = challenges(admin).single { it.title == "cascading" }.id
 
-            // The app doesn't create these tables yet, so the test does.
-            withTransaction {
-                SchemaUtils.create(TeamTable, FlagTable, HintTable, HintUnlockTable, SubmissionTable)
-                val userId = UserDAO.find { UserTable.username eq "cascade-admin" }.single().id
-                val flagId =
-                    FlagTable.insertAndGetId {
-                        it[challengeId] = id
-                        it[pattern] = "flag{cascade}"
-                        it[isCaseSensitive] = true
+            // No routes create hints, unlocks or submissions of arbitrary shape, so the rows go in directly.
+            val unlockedHint =
+                withTransaction {
+                    val userId = UserDAO.find { UserTable.username eq "cascade-admin" }.single().id
+                    val flagId =
+                        FlagTable.insertAndGetId {
+                            it[challengeId] = id
+                            it[pattern] = "flag{cascade}"
+                            it[isCaseSensitive] = true
+                        }
+                    val hintId =
+                        HintTable.insertAndGetId {
+                            it[challengeId] = id
+                            it[body] = "look closer"
+                        }
+                    HintUnlockTable.insert {
+                        it[HintUnlockTable.hintId] = hintId
+                        it[HintUnlockTable.userId] = userId
                     }
-                val hintId =
-                    HintTable.insertAndGetId {
+                    SubmissionTable.insert {
+                        it[SubmissionTable.userId] = userId
                         it[challengeId] = id
-                        it[body] = "look closer"
+                        it[SubmissionTable.flagId] = flagId
+                        it[SubmissionTable.submittedFlag] = "flag{cascade}"
+                        it[SubmissionTable.isCorrect] = true
                     }
-                HintUnlockTable.insert {
-                    it[HintUnlockTable.hintId] = hintId
-                    it[HintUnlockTable.userId] = userId
+                    hintId
                 }
-                SubmissionTable.insert {
-                    it[SubmissionTable.userId] = userId
-                    it[challengeId] = id
-                    it[SubmissionTable.flagId] = flagId
-                    it[SubmissionTable.submittedFlag] = "flag{cascade}"
-                    it[SubmissionTable.isCorrect] = true
-                }
-            }
 
             assertEquals(HttpStatusCode.NoContent, client.delete("/v1/challenges/$id") { bearerAuth(admin) }.status)
 
@@ -197,7 +196,7 @@ class ChallengeRoutesTest {
                     mapOf(
                         "flags" to FlagTable.selectAll().where { FlagTable.challengeId eq id }.count(),
                         "hints" to HintTable.selectAll().where { HintTable.challengeId eq id }.count(),
-                        "unlocks" to HintUnlockTable.selectAll().count(),
+                        "unlocks" to HintUnlockTable.selectAll().where { HintUnlockTable.hintId eq unlockedHint }.count(),
                         "submissions" to SubmissionTable.selectAll().where { SubmissionTable.challengeId eq id }.count(),
                     )
                 }

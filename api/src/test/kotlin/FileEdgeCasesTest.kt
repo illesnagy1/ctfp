@@ -44,13 +44,15 @@ class FileEdgeCasesTest {
     private suspend fun ApplicationTestBuilder.challenge(
         admin: String,
         title: String,
+        publishAt: String = "2026-01-01T00:00:00Z",
+        timeLimit: Int = 0,
     ): Int {
         call(
             HttpMethod.Post,
             "/v1/challenges",
             admin,
-            """{"title":"$title","description":null,"publishAt":"2026-01-01T00:00:00Z",""" +
-                """"maxAttempts":0,"categories":[],"timeLimit":0,$SCORING}""",
+            """{"title":"$title","description":null,"publishAt":"$publishAt",""" +
+                """"maxAttempts":0,"categories":[],"timeLimit":$timeLimit,$SCORING}""",
         )
         return challengeId(title)
     }
@@ -65,7 +67,7 @@ class FileEdgeCasesTest {
 
             val names =
                 mapOf(
-                    "filename=\"C:\\\\tmp\\\\win.txt\"" to "win.txt",
+                    """filename="C:\\tmp\\win.txt"""" to "win.txt",
                     "filename=\"  spaced.txt  \"" to "spaced.txt",
                     "filename=\"dir/\"" to "file",
                     "filename=\"árvíztűrő.txt\"" to "árvíztűrő.txt",
@@ -111,5 +113,40 @@ class FileEdgeCasesTest {
 
             assertEquals(HttpStatusCode.NotFound, call(HttpMethod.Get, "/v1/files/${file.id}/download", player).status)
             assertEquals(HttpStatusCode.OK, call(HttpMethod.Get, "/v1/files/${file.id}/download", admin).status)
+        }
+
+    @Test
+    fun `files of unpublished challenges are not downloadable by players`() =
+        testApplication {
+            configure()
+            startApplication()
+            val admin = registerAdmin("file-future-admin")
+            val player = register("file-future-player")
+            val id = challenge(admin, "file-future", publishAt = "2999-01-01T00:00:00Z")
+            val file = Json.decodeFromString<FileResponse>(upload(id, admin, "filename=\"soon.bin\"").bodyAsText())
+
+            // Same 404 as a missing file, for the download and the listing.
+            assertEquals(HttpStatusCode.NotFound, call(HttpMethod.Get, "/v1/files/${file.id}/download", player).status)
+            assertEquals(HttpStatusCode.NotFound, call(HttpMethod.Get, "/v1/challenges/$id/files", player).status)
+            assertEquals(HttpStatusCode.OK, call(HttpMethod.Get, "/v1/files/${file.id}/download", admin).status)
+        }
+
+    @Test
+    fun `files of a timed challenge wait for the player to start it`() =
+        testApplication {
+            configure()
+            startApplication()
+            val admin = registerAdmin("file-timed-admin")
+            val player = register("file-timed-player")
+            val id = challenge(admin, "file-timed", timeLimit = 3600)
+            val file = Json.decodeFromString<FileResponse>(upload(id, admin, "filename=\"timed.bin\"").bodyAsText())
+            val download = "/v1/files/${file.id}/download"
+
+            assertEquals(HttpStatusCode.NotFound, call(HttpMethod.Get, download, player).status)
+            // Admins don't need to start it.
+            assertEquals(HttpStatusCode.OK, call(HttpMethod.Get, download, admin).status)
+
+            assertEquals(HttpStatusCode.OK, call(HttpMethod.Post, "/v1/challenges/$id/start", player).status)
+            assertEquals(HttpStatusCode.OK, call(HttpMethod.Get, download, player).status)
         }
 }

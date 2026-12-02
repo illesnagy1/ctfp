@@ -16,6 +16,7 @@ class UserDAO(
     var username by UserTable.username
     var email by UserTable.email
     var passwordHash by UserTable.passwordHash
+    var tokenVersion by UserTable.tokenVersion
     var language by UserTable.language
     var country by UserTable.country
     var website by UserTable.website

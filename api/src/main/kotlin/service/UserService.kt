@@ -79,7 +79,13 @@ class UserService(
             throw ApiException(HttpStatusCode.Forbidden, "Wrong password")
         }
         val newHash = hasher.hash(newPassword)
-        withTransaction { lockUser(id).passwordHash = newHash }
+        withTransaction {
+            val user = lockUser(id)
+            user.passwordHash = newHash
+            user.tokenVersion += 1
+            // The account changed, so an edit made against the earlier ETag is stale.
+            user.version += 1
+        }
         audit("authn_password_change", "user" to id)
     }
 

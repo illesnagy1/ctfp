@@ -14,6 +14,7 @@ import com.ctfp.dto.AuthUser
 import com.ctfp.dto.LoginRequest
 import com.ctfp.dto.RegisterRequest
 import com.ctfp.dto.toAuthUser
+import com.ctfp.plugins.TOKEN_VERSION_CLAIM
 import com.ctfp.service.helper.PasswordHasher
 import com.ctfp.service.helper.audit
 import com.ctfp.service.helper.ensureAvailable
@@ -98,6 +99,9 @@ class AuthService(
         return issue(authUser)
     }
 
+    /** A new token for [userId], e.g. after their password change revoked the old ones; 401 like [me]. */
+    suspend fun reissue(userId: Int): AuthResponse = issue(me(userId))
+
     /** Current user for a valid token; 401 if the user was deleted or banned since the token was issued. */
     suspend fun me(userId: Int): AuthUser =
         withTransaction {
@@ -106,7 +110,8 @@ class AuthService(
             user.toAuthUser()
         }
 
-    private fun issue(user: AuthUser): AuthResponse {
+    private suspend fun issue(user: AuthUser): AuthResponse {
+        val tokenVersion = withTransaction { UserDAO[user.id].tokenVersion }
         val now = Clock.System.now()
         val expiresAt = now + jwt.ttl
         val token =
@@ -116,6 +121,8 @@ class AuthService(
                 .withAudience(jwt.audience)
                 // Only who it is: names and roles are looked up per request, so they can't go stale (RFC 8725 §3.10).
                 .withSubject(user.id.toString())
+                // A password change or reset bumps the user's version, revoking this token (see configureSecurity).
+                .withClaim(TOKEN_VERSION_CLAIM, tokenVersion)
                 .withIssuedAt(Date(now.toEpochMilliseconds()))
                 .withExpiresAt(Date(expiresAt.toEpochMilliseconds()))
                 .sign(algorithm)

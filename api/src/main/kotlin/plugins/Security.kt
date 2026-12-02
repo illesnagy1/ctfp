@@ -40,6 +40,9 @@ private const val MIN_JWT_SECRET_LENGTH = 32
 /** application.conf's fallback for local development; anyone can read it, so anyone could sign tokens with it. */
 private const val DEV_JWT_SECRET = "dev-only-insecure-jwt-secret-change-me"
 
+/** The JWT claim holding the user's tokenVersion when the token was issued. */
+const val TOKEN_VERSION_CLAIM = "ver"
+
 /** The caller; read it with `call.principal` (or `call.principalOrNull`) inside the route builders below. */
 data class UserPrincipal(
     val id: Int,
@@ -71,11 +74,17 @@ fun Application.configureSecurity() {
                     .withIssuer(jwtConfig.issuer)
                     .build(),
             )
-            // The user is read on every call, so bans, deletions and role changes apply without a new token.
+            // The user is read on every call, so bans, deletions and role changes apply without a new token, and a
+            // password change or reset revokes the tokens issued before it.
             validate { credential ->
                 val id = credential.payload.subject?.toIntOrNull() ?: return@validate null
+                // Tokens from before the claim existed count as version 0, the starting one.
+                val version = credential.payload.getClaim(TOKEN_VERSION_CLAIM).asInt() ?: 0
                 withTransaction {
-                    UserDAO.findById(id)?.takeUnless { it.isBanned }?.let { UserPrincipal(id, it.role) }
+                    UserDAO
+                        .findById(id)
+                        ?.takeUnless { it.isBanned || it.tokenVersion != version }
+                        ?.let { UserPrincipal(id, it.role) }
                 }
             }
             onUnauthorized = {

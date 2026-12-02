@@ -10,4 +10,9 @@ object PasswordResetTokenTable : IntIdTable() {
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
     val expiresAt = timestamp("expires_at")
     val usedAt = timestamp("used_at").nullable()
+
+    init {
+        // The per-account cooldown and spending a user's other open links.
+        index("idx_passwordresettoken_user", false, userId)
+    }
 }

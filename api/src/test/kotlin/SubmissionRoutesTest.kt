@@ -31,6 +31,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SubmissionRoutesTest {
     private suspend fun ApplicationTestBuilder.post(
@@ -80,7 +81,6 @@ class SubmissionRoutesTest {
             val solver = register("race-solver")
             val guesser = register("race-guesser")
 
-            // Patterns are unique across challenges.
             fun flag(name: String) = """{"pattern":"flag{$name}","isCaseSensitive":true}"""
             val solveId = challengeWithFlag(admin, "race-solve", flag("race"))
             val limitId = challengeWithFlag(admin, "race-limit", flag("race-limit"), maxAttempts = 3)
@@ -221,5 +221,21 @@ class SubmissionRoutesTest {
             assertEquals(listOf(mine), list("/v1/admin/users/$playerId/submissions", admin))
             assertEquals(HttpStatusCode.Forbidden, client.get("/v1/admin/users/$playerId/submissions") { bearerAuth(player) }.status)
             assertEquals(HttpStatusCode.NotFound, client.get("/v1/admin/users/0/submissions") { bearerAuth(admin) }.status)
+        }
+
+    @Test
+    fun `two challenges may accept the same flag, one challenge only once`() =
+        testApplication {
+            configure()
+            startApplication()
+            val admin = registerAdmin("shared-flag-admin")
+            val player = register("shared-flag-player")
+            val flag = """{"pattern":"flag{shared}","isCaseSensitive":true}"""
+            val first = challengeWithFlag(admin, "shared-flag-1", flag)
+            val second = challengeWithFlag(admin, "shared-flag-2", flag)
+
+            assertEquals(HttpStatusCode.Conflict, post("/v1/challenges/$first/flags", admin, flag).status)
+            assertTrue(submit(first, player, "flag{shared}").result().correct)
+            assertTrue(submit(second, player, "flag{shared}").result().correct)
         }
 }

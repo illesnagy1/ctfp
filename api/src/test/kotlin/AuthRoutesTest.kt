@@ -5,6 +5,7 @@ import com.auth0.jwt.algorithms.Algorithm
 import com.ctfp.domain.dao.RegistrationCodeDAO
 import com.ctfp.domain.dao.UserDAO
 import com.ctfp.domain.db.withTransaction
+import com.ctfp.domain.model.UserTable
 import com.ctfp.dto.AuthResponse
 import com.ctfp.service.helper.sha256Hex
 import io.ktor.client.statement.bodyAsText
@@ -12,7 +13,11 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
+import org.jetbrains.exposed.v1.core.eq
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
@@ -193,5 +198,23 @@ class AuthRoutesTest {
                 },
                 codeId,
             )
+        }
+
+    @Test
+    fun `parallel registrations never exceed a code's max uses`() =
+        testApplication {
+            configure()
+            startApplication()
+            val code = registrationCode("code-race", maxUses = 3)
+
+            val statuses =
+                coroutineScope {
+                    (1..12).map { n -> async { registerWith("code-race-$n", code = "code-race").status } }.awaitAll()
+                }
+
+            val users = withTransaction { UserDAO.find { UserTable.codeId eq code.id }.count() }
+            assertEquals(3, statuses.count { it == HttpStatusCode.Created })
+            assertEquals(12 - 3, statuses.count { it == HttpStatusCode.BadRequest })
+            assertEquals(3L, users)
         }
 }

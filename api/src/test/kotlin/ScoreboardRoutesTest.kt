@@ -1,7 +1,6 @@
 package com.ctfp
 
 import com.ctfp.controller.escapeNonAscii
-import com.ctfp.dto.ChallengeResponse
 import com.ctfp.dto.CtftimeFeed
 import com.ctfp.dto.ScoreboardEntry
 import io.ktor.client.request.bearerAuth
@@ -30,24 +29,6 @@ class ScoreboardRoutesTest {
         setBody(body)
     }
 
-    private suspend fun ApplicationTestBuilder.challengeWithFlag(
-        admin: String,
-        title: String,
-        flag: String,
-        scoring: String = SCORING,
-    ): Int {
-        post(
-            "/v1/challenges",
-            admin,
-            """{"title":"$title","description":null,"publishAt":"2026-01-01T00:00:00Z",""" +
-                """"maxAttempts":0,"categories":[],"timeLimit":0,$scoring}""",
-        )
-        val all = client.get("/v1/challenges") { bearerAuth(admin) }.bodyAsText()
-        val id = Json.decodeFromString<List<ChallengeResponse>>(all).single { it.title == title }.id
-        assertEquals(HttpStatusCode.Created, post("/v1/challenges/$id/flags", admin, flag).status)
-        return id
-    }
-
     private suspend fun ApplicationTestBuilder.solve(
         challengeId: Int,
         token: String,
@@ -69,7 +50,7 @@ class ScoreboardRoutesTest {
                     admin,
                     "score-linear",
                     """{"pattern":"b"}""",
-                    """"baseValue":200,"decayFun":"linear","decayValue":50,"minValue":100""",
+                    scoring = """"baseValue":200,"decayFun":"linear","decayValue":50,"minValue":100""",
                 )
 
             solve(static, first, "a")

@@ -111,7 +111,7 @@ private fun violations(
     }
 
 /** Shortest form that's an address: something@something.something, no spaces. */
-private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+private val EMAIL = Regex("""^[^@\s]+@[^@\s]+\.[^@\s]+$""")
 
 /** The annotations this checks; others (e.g. `Description`) only document. Nulls pass, nullability is the type's. */
 private fun check(

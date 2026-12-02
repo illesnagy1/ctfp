@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD token_version INT DEFAULT 0 NOT NULL;

@@ -14,5 +14,7 @@ object HintUnlockTable : IntIdTable() {
     init {
         uniqueIndex(hintId, userId)
         uniqueIndex(hintId, teamId)
+        // The unique indexes lead with the hint, so they can't find a user's unlocks.
+        index("idx_hintunlock_user", false, userId)
     }
 }

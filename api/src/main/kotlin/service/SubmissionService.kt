@@ -22,6 +22,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.slf4j.event.Level
+import java.security.MessageDigest
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -145,7 +146,11 @@ class SubmissionService(
         }
 
     private fun FlagDAO.matches(submitted: String): Boolean {
-        if (!isRegex) return submitted.equals(pattern, ignoreCase = !isCaseSensitive)
+        if (!isRegex) {
+            // Constant time, so response times don't tell how much of a guess was right.
+            val (guess, flag) = if (isCaseSensitive) submitted to pattern else submitted.lowercase() to pattern.lowercase()
+            return MessageDigest.isEqual(guess.toByteArray(), flag.toByteArray())
+        }
         val options = if (isCaseSensitive) emptySet() else setOf(RegexOption.IGNORE_CASE)
         // Patterns are checked when saved; a broken one just never matches, nor does one that backtracks too long.
         val input = Deadline(submitted, System.nanoTime() + MATCH_TIMEOUT.inWholeNanoseconds)

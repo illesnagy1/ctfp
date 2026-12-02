@@ -8,6 +8,9 @@ object UserTable : TimestampedTable() {
     val username = varchar("username", 64).uniqueIndex()
     val email = varchar("email", 255).uniqueIndex()
     val passwordHash = varchar("password_hash", 255)
+
+    /** Goes up on a password change or reset; tokens carrying an older one are refused (see configureSecurity). */
+    val tokenVersion = integer("token_version").default(0)
     val language = varchar("language", Limits.LANGUAGE_TAG_MAX).nullable()
     val country = varchar("country", 2).nullable()
     val website = varchar("website", 255).nullable()
@@ -23,4 +26,9 @@ object UserTable : TimestampedTable() {
 
     /** Goes up on every write to the account; its ETag, so a stale edit can be refused (If-Match, RFC 9110). */
     val version = integer("version").default(0)
+
+    init {
+        // Counting a registration code's uses.
+        index("idx_user_code", false, codeId)
+    }
 }

@@ -11,5 +11,7 @@ object TeamMemberTable : IntIdTable() {
 
     init {
         uniqueIndex(teamId, userId)
+        // The unique index leads with the team, so it can't find a user's memberships.
+        index("idx_teammember_user", false, userId)
     }
 }

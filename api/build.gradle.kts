@@ -85,6 +85,7 @@ dependencies {
     testImplementation(ktorLibs.server.testHost)
     testImplementation(libs.exposed.migration.core)
     testImplementation(libs.exposed.migration.jdbc)
+    testImplementation(libs.testcontainers.postgresql)
 }
 
 tasks.test {

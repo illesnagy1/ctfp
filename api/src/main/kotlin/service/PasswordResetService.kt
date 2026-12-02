@@ -10,6 +10,7 @@ import com.ctfp.service.helper.PasswordHasher
 import com.ctfp.service.helper.audit
 import com.ctfp.service.helper.sha256Hex
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -68,8 +69,11 @@ class PasswordResetService(
         val (address, username) = recipient
         val link = "${publicUrl.trimEnd('/')}/reset-password?token=$token"
         return scope.launch {
-            runCatching { mail.send(address, SUBJECT, body(username, link)) }
-                .onFailure { log.error("Sending the password reset email failed", it) }
+            runCatching { mail.send(address, SUBJECT, body(username, link)) }.onFailure {
+                // Cancellation (shutdown) must propagate; anything else only costs this email.
+                if (it is CancellationException) throw it
+                log.error("Sending the password reset email failed", it)
+            }
         }
     }
 
@@ -92,6 +96,9 @@ class PasswordResetService(
                 throw ApiException(HttpStatusCode.BadRequest, "This reset link is invalid or has expired")
             }
             reset.user.passwordHash = passwordHash
+            reset.user.tokenVersion += 1
+            // The account changed, so an edit made against the earlier ETag is stale.
+            reset.user.version += 1
             audit("authn_password_change", "user" to reset.user.id.value)
             // Using one link spends every other open link of the account too.
             PasswordResetTokenTable.update({

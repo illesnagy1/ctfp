@@ -2,14 +2,24 @@ package com.ctfp
 
 import com.ctfp.domain.dao.UserDAO
 import com.ctfp.domain.db.withTransaction
+import com.ctfp.domain.model.ChallengeTable
+import com.ctfp.domain.model.HintTable
+import com.ctfp.domain.model.HintUnlockTable
+import com.ctfp.domain.model.TeamMemberTable
+import com.ctfp.domain.model.TeamTable
+import com.ctfp.domain.model.UserTable
 import com.ctfp.dto.AccountExport
 import com.ctfp.dto.AdminUserResponse
+import com.ctfp.dto.AuthResponse
 import com.ctfp.dto.UserResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -187,7 +197,12 @@ class UserManagementTest {
             val short = call(HttpMethod.Post, path, token, """{"currentPassword":"correct-horse","newPassword":"x"}""")
             assertEquals(HttpStatusCode.BadRequest, short.status)
             val changed = call(HttpMethod.Post, path, token, """{"currentPassword":"correct-horse","newPassword":"battery-staple"}""")
-            assertEquals(HttpStatusCode.NoContent, changed.status)
+            assertEquals(HttpStatusCode.OK, changed.status)
+
+            // Every earlier token is revoked, the caller's too, who gets a new one instead.
+            val newToken = Json.decodeFromString<AuthResponse>(changed.bodyAsText()).token
+            assertEquals(HttpStatusCode.Unauthorized, call(HttpMethod.Get, "/v1/users/me", token).status)
+            assertEquals(HttpStatusCode.OK, call(HttpMethod.Get, "/v1/users/me", newToken).status)
 
             val login = """{"login":"change-password","password":"%s"}"""
             assertEquals(HttpStatusCode.Unauthorized, call(HttpMethod.Post, "/v1/auth/login", body = login.format("correct-horse")).status)
@@ -207,6 +222,30 @@ class UserManagementTest {
             val export = Json.decodeFromString<AccountExport>(call(HttpMethod.Get, "/v1/users/me/export", token).bodyAsText())
             assertEquals("delete-me", export.account.username)
             assertEquals(1, export.submissions.size)
+
+            // Rows in tables without ON DELETE CASCADE mustn't block the delete.
+            val player = EntityID(userId("delete-me"), UserTable)
+            val owner = EntityID(userId("delete-admin"), UserTable)
+            withTransaction {
+                val team =
+                    TeamTable.insertAndGetId {
+                        it[name] = "delete-me-team"
+                        it[ownerId] = owner
+                    }
+                TeamMemberTable.insert {
+                    it[teamId] = team
+                    it[userId] = player
+                }
+                val hint =
+                    HintTable.insertAndGetId {
+                        it[challengeId] = EntityID(id, ChallengeTable)
+                        it[body] = "delete-me-hint"
+                    }
+                HintUnlockTable.insert {
+                    it[hintId] = hint
+                    it[userId] = player
+                }
+            }
 
             val wrong = call(HttpMethod.Delete, "/v1/users/me", token, """{"password":"not-the-password"}""")
             assertEquals(HttpStatusCode.Forbidden, wrong.status)

@@ -14,6 +14,8 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.OutgoingContent
 import io.ktor.utils.io.ByteReadChannel
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.slf4j.LoggerFactory
@@ -72,7 +74,8 @@ class FileService(
                     }.toDto()
             }
         } catch (e: Throwable) {
-            storage.delete(stored.key)
+            // Even when cancelled (a disconnect), or the stored file outlives its never-written row.
+            withContext(NonCancellable) { storage.delete(stored.key) }
             throw e
         }
     }
@@ -132,8 +135,11 @@ class FileService(
             storage: FileStorage,
             keys: List<String>,
         ) {
-            for (key in keys) {
-                runCatching { storage.delete(key) }.onFailure { log.warn("Couldn't delete stored file $key", it) }
+            // The rows are gone already, so this finishes even if the caller is cancelled.
+            withContext(NonCancellable) {
+                for (key in keys) {
+                    runCatching { storage.delete(key) }.onFailure { log.warn("Couldn't delete stored file $key", it) }
+                }
             }
         }
     }
