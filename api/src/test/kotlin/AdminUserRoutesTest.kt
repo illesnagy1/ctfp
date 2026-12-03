@@ -71,9 +71,9 @@ class AdminUserRoutesTest {
             configure()
             startApplication()
             repeat(10) { round ->
-                val (a, b) = listOf("mutual-a$round", "mutual-b$round")
-                val (aToken, bToken) = listOf(registerAdmin(a), registerAdmin(b))
-                val (aId, bId) = listOf(userId(a), userId(b))
+                val [a, b] = listOf("mutual-a$round", "mutual-b$round")
+                val [aToken, bToken] = listOf(registerAdmin(a), registerAdmin(b))
+                val [aId, bId] = listOf(userId(a), userId(b))
 
                 val statuses =
                     coroutineScope {

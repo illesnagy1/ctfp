@@ -30,7 +30,6 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
-import io.ktor.server.routing.openapi.hide
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
@@ -75,8 +74,8 @@ fun Route.user(
                 // before it, the caller's too, so it answers with a new one.
                 rateLimit(AuthRateLimit) {
                     post("password") {
-                        val request = call.receive<ChangePasswordRequest>()
-                        service.changePassword(call.principal.id, request.currentPassword, request.newPassword)
+                        (val currentPassword, val newPassword) = call.receive<ChangePasswordRequest>()
+                        service.changePassword(call.principal.id, currentPassword, newPassword)
                         call.response.header(HttpHeaders.CacheControl, "no-store")
                         call.respond(auth.reissue(call.principal.id))
                     }.operation("changePassword", BadRequest, Unauthorized, Forbidden, NotFound)

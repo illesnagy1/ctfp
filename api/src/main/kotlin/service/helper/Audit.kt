@@ -17,8 +17,8 @@ fun audit(
     vararg details: Pair<String, Any?>,
     level: Level = Level.INFO,
 ) {
-    val clean = details.map { (key, value) -> key to value?.toString()?.replace(Regex("\\p{Cntrl}"), "_")?.take(MAX_VALUE_LENGTH) }
+    val clean = details.map { [key, value] -> key to value?.toString()?.replace(Regex("\\p{Cntrl}"), "_")?.take(MAX_VALUE_LENGTH) }
     val builder = log.atLevel(level).addKeyValue("event", event)
-    clean.forEach { (key, value) -> builder.addKeyValue(key, value) }
-    builder.log("{}:{}", event, clean.joinToString(",") { (key, value) -> "$key=$value" })
+    clean.forEach { [key, value] -> builder.addKeyValue(key, value) }
+    builder.log("{}:{}", event, clean.joinToString(",") { [key, value] -> "$key=$value" })
 }

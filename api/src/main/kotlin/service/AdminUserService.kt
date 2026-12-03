@@ -80,7 +80,7 @@ class AdminUserService(
         withTransaction {
             lockAdmins(actorId)
             // In id order, so two bulk writes lock rows in the same order and can't deadlock.
-            for ((id, user) in users.toSortedMap()) saveAdmin(lockUser(id), user, actorId)
+            for ([id, user] in users.toSortedMap()) saveAdmin(lockUser(id), user, actorId)
         }
     }
 
@@ -95,11 +95,11 @@ class AdminUserService(
             val users = patches.keys.sorted().associateWith { lockUser(it) }
             val updated =
                 validated(
-                    patches.mapValues { (id, patch) ->
+                    patches.mapValues { [id, patch] ->
                         patched(serializer(), users.getValue(id).toAdminDto().toUpdateRequest(), patch)
                     },
                 )
-            for ((id, user) in updated) saveAdmin(users.getValue(id), user, actorId)
+            for ([id, user] in updated) saveAdmin(users.getValue(id), user, actorId)
         }
     }
 

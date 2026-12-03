@@ -3,7 +3,6 @@ package com.ctfp
 import com.ctfp.config.PostgresConfig
 import com.ctfp.plugins.allTables
 import com.ctfp.plugins.migrate
-import org.jetbrains.exposed.v1.core.ExperimentalDatabaseMigrationApi
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.migration.jdbc.MigrationUtils
@@ -20,7 +19,6 @@ private const val MIGRATIONS_DIRECTORY = "src/main/resources/db/migration"
  * POSTGRES_PASSWORD): the existing migrations are applied first, so the diff holds only the new changes. Review the
  * file before committing it: Exposed may emit DROP statements, and a renamed column shows up as drop + add.
  */
-@OptIn(ExperimentalDatabaseMigrationApi::class)
 fun main(args: Array<String>) {
     val directory = File(MIGRATIONS_DIRECTORY)
     val name = args.firstOrNull() ?: error("Usage: ./gradlew generateMigration --args=\"<name>\", e.g. add_user_avatar")

@@ -7,7 +7,6 @@ import com.ctfp.domain.model.SubmissionTable
 import com.ctfp.domain.model.UserTable
 import com.ctfp.plugins.allTables
 import com.ctfp.plugins.migrate
-import org.jetbrains.exposed.v1.core.ExperimentalDatabaseMigrationApi
 import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.insert
@@ -26,7 +25,6 @@ import kotlin.test.assertFailsWith
  * Podman (for Podman: DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock); skipped without one.
  */
 class PostgresSchemaTest {
-    @OptIn(ExperimentalDatabaseMigrationApi::class)
     @Test
     fun `the migrations build the schema the tables describe`() {
         assumeTrue("needs Docker or Podman", DockerClientFactory.instance().isDockerAvailable)

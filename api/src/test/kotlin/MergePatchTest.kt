@@ -109,7 +109,7 @@ class MergePatchTest {
             val admin = registerAdmin("bulk-patch-admin")
             register("bulk-patch-a")
             register("bulk-patch-b")
-            val (a, b) = userId("bulk-patch-a") to userId("bulk-patch-b")
+            val [a, b] = userId("bulk-patch-a") to userId("bulk-patch-b")
 
             val body = """{"$a":{"isHidden":true},"$b":{"isHidden":true}}"""
             assertEquals(HttpStatusCode.NoContent, patch("/v1/admin/users", admin, body).status)

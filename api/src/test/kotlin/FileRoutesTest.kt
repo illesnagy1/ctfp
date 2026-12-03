@@ -36,6 +36,8 @@ import kotlin.test.assertTrue
 class FileRoutesTest {
     private val uploads = Path.of(System.getenv("UPLOADS_DIR"))
 
+    private fun fileCount() = Files.list(uploads).use { it.count() }
+
     private suspend fun ApplicationTestBuilder.createChallenge(
         admin: String,
         title: String,
@@ -142,11 +144,11 @@ class FileRoutesTest {
             startApplication()
             val admin = registerAdmin("big-file-admin")
             val challengeId = createChallenge(admin, "too-big")
-            val before = Files.list(uploads).use { it.count() }
+            val before = fileCount()
 
             val response = upload(challengeId, admin, ByteArray(1024 * 1024 + 1), "big.bin")
             assertEquals(HttpStatusCode.PayloadTooLarge, response.status)
-            assertEquals(before, Files.list(uploads).use { it.count() })
+            assertEquals(before, fileCount())
             assertEquals("[]", client.get("/v1/challenges/$challengeId/files") { bearerAuth(admin) }.bodyAsText())
         }
 

@@ -13,9 +13,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.application.hooks.ResponseSent
-import io.ktor.server.application.install
 import io.ktor.server.auth.AuthenticationSchemeWithRoles
-import io.ktor.server.auth.ForbiddenHandler
 import io.ktor.server.auth.OptionalPrincipalContext
 import io.ktor.server.auth.PrincipalContext
 import io.ktor.server.auth.RolesContext
@@ -96,11 +94,10 @@ fun Application.configureSecurity() {
         }
     val roleAuth =
         jwtAuth.withRoles(
-            onForbidden =
-                ForbiddenHandler<UserPrincipal, Unit, UserRole> {
-                    audit("authz_fail", "user" to call.principal<UserPrincipal>()?.id, "path" to call.request.path(), level = Level.WARN)
-                    call.respondProblem(HttpStatusCode.Forbidden, "Admin access required")
-                },
+            onForbidden = {
+                audit("authz_fail", "user" to call.principal<UserPrincipal>()?.id, "path" to call.request.path(), level = Level.WARN)
+                call.respondProblem(HttpStatusCode.Forbidden, "Admin access required")
+            },
         ) { setOf(it.role) }
     attributes.put(RoleAuthKey, roleAuth)
 }

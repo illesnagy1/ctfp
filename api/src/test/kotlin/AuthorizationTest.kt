@@ -42,7 +42,7 @@ class AuthorizationTest {
             startApplication()
             val player = register("authz-player")
 
-            for ((method, path) in adminRoutes) {
+            for ([method, path] in adminRoutes) {
                 // An invalid body: if validation ran first this would be a 400.
                 val body = "[]".takeIf { method != HttpMethod.Get }
                 assertEquals(HttpStatusCode.Unauthorized, call(method, path, body = body).status, "guest $method $path")

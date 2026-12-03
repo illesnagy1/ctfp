@@ -60,7 +60,7 @@ class ScoreboardService(
 
             val byPlayer = solves.groupBy { it.userId }
             players
-                .map { (id, info) ->
+                .map { [id, info] ->
                     val mine = byPlayer[id].orEmpty()
                     ScoreboardEntry(
                         userId = id,

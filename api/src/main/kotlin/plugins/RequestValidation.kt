@@ -5,7 +5,6 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.requestvalidation.RequestValidation
 import io.ktor.server.plugins.requestvalidation.ValidationResult
-import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.StructureKind
 import kotlinx.serialization.json.Json
@@ -48,7 +47,7 @@ internal data class Violation(
     val message: String
         get() {
             val field =
-                path.withIndex().joinToString("") { (i, key) ->
+                path.withIndex().joinToString("") { [i, key] ->
                     when {
                         key.all(Char::isDigit) -> "[$key]"
                         i == 0 -> key
@@ -80,7 +79,7 @@ internal fun violations(
         else -> {
             // Bodies without a serializer (strings, streams, multipart) aren't DTOs.
             @Suppress("UNCHECKED_CAST")
-            val serializer = runCatching { serializer(body.javaClass) as KSerializer<Any> }.getOrNull()
+            val serializer = runCatching { serializer(body.javaClass) }.getOrNull()
             serializer?.let { violations(it.descriptor, json.encodeToJsonElement(it, body), path) }.orEmpty()
         }
     }
@@ -90,8 +89,8 @@ private fun violations(
     value: JsonElement,
     path: List<String>,
 ): List<Violation> =
-    when {
-        value is JsonObject && descriptor.kind == StructureKind.CLASS -> {
+    when (value) {
+        is JsonObject if descriptor.kind == StructureKind.CLASS -> {
             (0 until descriptor.elementsCount).flatMap { i ->
                 val name = descriptor.getElementName(i)
                 val field = value[name] ?: return@flatMap emptyList()
@@ -101,7 +100,7 @@ private fun violations(
             }
         }
 
-        value is JsonArray && descriptor.kind == StructureKind.LIST -> {
+        is JsonArray if descriptor.kind == StructureKind.LIST -> {
             value.flatMapIndexed { i, item -> violations(descriptor.getElementDescriptor(0), item, path + i.toString()) }
         }
 

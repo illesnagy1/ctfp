@@ -133,6 +133,76 @@ checksum = "sha256:3c081c73865e7a3453a9d514cc2ba3d699880621bcf67bb17241ff5194cb1
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-windows-x64-baseline.zip"
 url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783865"
 
+[[tools."github:JetBrains/qodana-cli"]]
+version = "2026.2.3"
+backend = "github:JetBrains/qodana-cli"
+specifiers = ["2026.2.3"]
+
+[tools."github:JetBrains/qodana-cli"."platforms.linux-arm64"]
+checksum = "sha256:c94df043f502f10c68da322e50a8702676ee3160e02c041a730f7dcd84fd4c43"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689189092"
+
+[tools."github:JetBrains/qodana-cli"."platforms.linux-arm64-musl"]
+checksum = "sha256:c94df043f502f10c68da322e50a8702676ee3160e02c041a730f7dcd84fd4c43"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689189092"
+
+[tools."github:JetBrains/qodana-cli"."platforms.linux-x64"]
+checksum = "sha256:86554e8ac62f65009245211baf56b184d0f57df86dbcddd54fbffcd6dc0cfe96"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689188800"
+
+[tools."github:JetBrains/qodana-cli"."platforms.linux-x64-baseline"]
+checksum = "sha256:86554e8ac62f65009245211baf56b184d0f57df86dbcddd54fbffcd6dc0cfe96"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689188800"
+
+[tools."github:JetBrains/qodana-cli"."platforms.linux-x64-musl"]
+checksum = "sha256:86554e8ac62f65009245211baf56b184d0f57df86dbcddd54fbffcd6dc0cfe96"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689188800"
+
+[tools."github:JetBrains/qodana-cli"."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:86554e8ac62f65009245211baf56b184d0f57df86dbcddd54fbffcd6dc0cfe96"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689188800"
+
+[tools."github:JetBrains/qodana-cli"."platforms.macos-arm64"]
+checksum = "sha256:fc4026fc28bb0e5de2116e496d7d1e4c805955e2f82c004dc34ba15d750ffbd7"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689188794"
+
+[tools."github:JetBrains/qodana-cli"."platforms.macos-x64"]
+checksum = "sha256:43f68750cf4512b92de107b512ade7710b7c7e99d66c08821579ef87f9ab8c0e"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689188798"
+
+[tools."github:JetBrains/qodana-cli"."platforms.macos-x64-baseline"]
+checksum = "sha256:43f68750cf4512b92de107b512ade7710b7c7e99d66c08821579ef87f9ab8c0e"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689188798"
+
+[tools."github:JetBrains/qodana-cli"."platforms.windows-x64"]
+checksum = "sha256:d7efc3b41826afb03c9554e2e83f7b195471730dfa2223edb6f0900f5fbdbae5"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_windows_x86_64.zip"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689188793"
+
+[tools."github:JetBrains/qodana-cli"."platforms.windows-x64-baseline"]
+checksum = "sha256:d7efc3b41826afb03c9554e2e83f7b195471730dfa2223edb6f0900f5fbdbae5"
+checksum_source = "mise-versions"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.2.3/qodana_windows_x86_64.zip"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/689188793"
+
 [[tools."github:immanuwell/dockerfile-roast"]]
 version = "1.8.0"
 backend = "github:immanuwell/dockerfile-roast"
@@ -203,6 +273,80 @@ checksum = "sha256:4c321205ad97d748e5b9f7577be7946c41620d75211b1618a99ac2e7b3c8e
 checksum_source = "mise-versions"
 url = "https://github.com/immanuwell/dockerfile-roast/releases/download/1.8.0/droast-windows-x86_64.exe"
 url_api = "https://api.github.com/repos/immanuwell/dockerfile-roast/releases/assets/805750151"
+
+[[tools."github:ktlint/ktlint"]]
+version = "2.0.0-ALPHA-5"
+backend = "github:ktlint/ktlint"
+specifiers = ["2.0.0-ALPHA-5"]
+
+[tools."github:ktlint/ktlint".options]
+asset_pattern = "ktlint"
+
+[tools."github:ktlint/ktlint"."platforms.linux-arm64"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.linux-arm64-musl"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.linux-x64"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.linux-x64-baseline"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.linux-x64-musl"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.macos-arm64"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.macos-x64"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.macos-x64-baseline"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.windows-x64"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
+
+[tools."github:ktlint/ktlint"."platforms.windows-x64-baseline"]
+checksum = "sha256:bf0bccec3b564036c69bc67581b953c16778dc91da4a99400b16a1923056a02b"
+url = "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-5/ktlint"
+url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/782705974"
+provenance = "github-attestations"
 
 [[tools.hk]]
 version = "2.15.0"
@@ -387,76 +531,6 @@ url = "https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfishe
 url_api = "https://api.github.com/repos/mongodb/kingfisher/releases/assets/777443775"
 provenance = "github-attestations"
 
-[[tools.ktlint]]
-version = "1.8.0"
-backend = "aqua:ktlint/ktlint"
-specifiers = ["1.8.0"]
-
-[tools.ktlint."platforms.linux-arm64"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.linux-arm64-musl"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.linux-x64"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.linux-x64-baseline"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.linux-x64-musl"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.macos-arm64"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.macos-x64"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.macos-x64-baseline"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.windows-x64"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
-[tools.ktlint."platforms.windows-x64-baseline"]
-checksum = "sha256:3722801dd119b96a2fbeda0b9d66f173994f249998c87bcf2274b51977aa8f77"
-checksum_source = "mise-versions"
-url = "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint-1.8.0.zip"
-url_api = "https://api.github.com/repos/ktlint/ktlint/releases/assets/316074523"
-
 [[tools."npm:dclint"]]
 version = "3.1.0"
 aube = { path = ".mise/locks/npm-dclint/3.1.0", digest = "sha256:df7c18cf3278f6b6429ccfb9adff9856c52cd190a02af69b3b37a0693d43820b" }
@@ -467,6 +541,7 @@ specifiers = ["3.1.0"]
 version = "1.11.0"
 backend = "pipx:compose-lint"
 specifiers = ["1.11.0"]
+uv = { path = ".mise/locks/pipx-compose-lint/1.11.0", digest = "sha256:b5f227f97b044b9fad5a36cbcf29d4f0361111b480ff752bedeef648a07c864d" }
 
 [[tools.pkl]]
 version = "0.33.1"

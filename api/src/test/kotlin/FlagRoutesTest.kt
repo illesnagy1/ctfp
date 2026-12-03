@@ -56,7 +56,7 @@ class FlagRoutesTest {
             val challengeId = createChallenge(admin, "flagged")
             val body = """{"pattern":"flag{only-admins}"}"""
 
-            for ((token, status) in listOf(null to HttpStatusCode.Unauthorized, player to HttpStatusCode.Forbidden)) {
+            for ([token, status] in listOf(null to HttpStatusCode.Unauthorized, player to HttpStatusCode.Forbidden)) {
                 assertEquals(status, client.get("/v1/challenges/$challengeId/flags") { token?.let { bearerAuth(it) } }.status)
                 assertEquals(status, addFlag(challengeId, token, body).status)
             }

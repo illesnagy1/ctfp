@@ -25,7 +25,7 @@ class AdminRoutesTest {
             val admin = registerAdmin("admin-routes-admin")
             val player = register("admin-routes-player")
 
-            for ((method, path) in routes) {
+            for ([method, path] in routes) {
                 assertEquals(HttpStatusCode.Unauthorized, call(method, path).status, "$method $path as a guest")
                 assertEquals(HttpStatusCode.Forbidden, call(method, path, player).status, "$method $path as a player")
             }

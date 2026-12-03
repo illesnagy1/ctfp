@@ -74,7 +74,7 @@ class FileService(
                     }.toDto()
             }
         } catch (e: Throwable) {
-            // Even when cancelled (a disconnect), or the stored file outlives its never-written row.
+            // Even when canceled (a disconnect), or the stored file outlives its never-written row.
             withContext(NonCancellable) { storage.delete(stored.key) }
             throw e
         }
@@ -135,7 +135,7 @@ class FileService(
             storage: FileStorage,
             keys: List<String>,
         ) {
-            // The rows are gone already, so this finishes even if the caller is cancelled.
+            // The rows are gone already, so this finishes even if the caller is canceled.
             withContext(NonCancellable) {
                 for (key in keys) {
                     runCatching { storage.delete(key) }.onFailure { log.warn("Couldn't delete stored file $key", it) }

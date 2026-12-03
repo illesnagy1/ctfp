@@ -4,7 +4,6 @@ import com.ctfp.domain.dao.UserDAO
 import com.ctfp.domain.db.withTransaction
 import com.ctfp.domain.model.PasswordResetTokenTable
 import com.ctfp.service.PasswordResetService
-import com.ctfp.service.helper.MailSender
 import com.ctfp.service.helper.PasswordHasher
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpMethod
@@ -36,7 +35,7 @@ class PasswordResetTest {
     private suspend fun requestToken(email: String): String? =
         coroutineScope {
             var text: String? = null
-            val service = PasswordResetService(PasswordHasher(), MailSender { _, _, body -> text = body }, "https://ctf.test/", this)
+            val service = PasswordResetService(PasswordHasher(), { _, _, body -> text = body }, "https://ctf.test/", this)
             service.request(email)?.join()
             text?.let { Regex("""https://ctf\.test/reset-password\?token=(\S+)""").find(it)?.groupValues?.get(1) }
         }

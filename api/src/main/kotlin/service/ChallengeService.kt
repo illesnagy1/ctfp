@@ -102,8 +102,8 @@ class ChallengeService(
         includeUnreleased: Boolean,
         userId: Int?,
     ): ChallengeResponse =
-        get(id, includeUnreleased, userId).also {
-            if (!includeUnreleased && it.timeLimit > 0 && it.startedAt == null) throw ApiException(HttpStatusCode.NotFound, "Not found")
+        get(id, includeUnreleased, userId).also { (val timeLimit, val startedAt) ->
+            if (!includeUnreleased && timeLimit > 0 && startedAt == null) throw ApiException(HttpStatusCode.NotFound, "Not found")
         }
 
     /**
@@ -136,7 +136,7 @@ class ChallengeService(
                     .select(SubmissionTable.challengeId, SubmissionTable.isCorrect)
                     .where { (SubmissionTable.userId eq it) and (SubmissionTable.challengeId inList ids) }
                     .map { row -> row[SubmissionTable.challengeId].value to row[SubmissionTable.isCorrect] }
-                    .groupBy({ (challengeId) -> challengeId }, { (_, correct) -> correct })
+                    .groupBy({ [challengeId] -> challengeId }, { [_, correct] -> correct })
             }
 
         val started =
@@ -182,7 +182,7 @@ class ChallengeService(
     }
 
     override suspend fun deleteMany(ids: List<Int>): Int {
-        val (deleted, keys) =
+        val [deleted, keys] =
             withTransaction {
                 // Challenge rows first, see delete().
                 val deleted = ChallengeTable.deleteWhere { ChallengeTable.id inList ids }

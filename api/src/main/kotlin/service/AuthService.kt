@@ -80,7 +80,7 @@ class AuthService(
             throw ApiException(HttpStatusCode.Unauthorized, "Invalid username or password")
         }
 
-        val (authUser, passwordHash, isBanned) = user
+        val [authUser, passwordHash, isBanned] = user
         if (!hasher.verify(request.password, passwordHash)) {
             audit("authn_login_fail", "user" to authUser.id, "reason" to "wrong password", level = Level.WARN)
             throw ApiException(HttpStatusCode.Unauthorized, "Invalid username or password")

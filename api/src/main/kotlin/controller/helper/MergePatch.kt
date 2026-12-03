@@ -7,12 +7,10 @@ import io.ktor.openapi.ReferenceOr
 import io.ktor.openapi.jsonSchema
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.openapi.describe
-import io.ktor.utils.io.ExperimentalKtorApi
 
 // OpenAPI docs for the PATCH routes' JSON Merge Patch bodies; services apply them (service/helper/MergePatch.kt).
 
 /** Documents the body as a merge patch of [T]: the same fields and limits, all optional. */
-@OptIn(ExperimentalKtorApi::class)
 inline fun <reified T : Any> Route.mergePatchOf(): Route =
     describe {
         requestBody {
@@ -22,7 +20,6 @@ inline fun <reified T : Any> Route.mergePatchOf(): Route =
     }
 
 /** Bulk form of [mergePatchOf]: an object of patches keyed by id. */
-@OptIn(ExperimentalKtorApi::class)
 inline fun <reified T : Any> Route.mergePatchesOf(): Route =
     describe {
         requestBody {

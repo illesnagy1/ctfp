@@ -134,7 +134,7 @@ suspend fun Application.configureSeed() {
     challenge("Draft", "pwn", FlagRequest("ctfp{draft}"), baseValue = 500, isVisible = false)
     challenge("Coming Soon", "rev", FlagRequest("ctfp{later}"), baseValue = 400, publishAt = now + 7.days)
 
-    for ((player, solved) in listOf(alice to listOf(warmup, sqli, crypto), bob to listOf(warmup, sqli), carol to listOf(warmup))) {
+    for ([player, solved] in listOf(alice to listOf(warmup, sqli, crypto), bob to listOf(warmup, sqli), carol to listOf(warmup))) {
         submissions.submit(player, crypto, "ctfp{wrong}", isAdmin = false)
         for (id in solved) {
             val flag = mapOf(warmup to "CTFP{Welcome}", sqli to "ctfp{or_1=1}", crypto to "ctfp{rot13}").getValue(id)

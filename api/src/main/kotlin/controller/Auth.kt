@@ -49,8 +49,8 @@ fun Route.auth(
                 call.respond(HttpStatusCode.Accepted)
             }.operation("forgotPassword", BadRequest)
             post("reset-password") {
-                val request = call.receive<ResetPasswordRequest>()
-                resets.reset(request.token, request.password)
+                (val token, val password) = call.receive<ResetPasswordRequest>()
+                resets.reset(token, password)
                 call.respond(HttpStatusCode.NoContent)
             }.operation("resetPassword", BadRequest)
         }

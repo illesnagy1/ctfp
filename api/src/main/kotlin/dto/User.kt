@@ -153,7 +153,7 @@ data class AdminUserResponse(
     val version: Int,
 )
 
-/** [version] as a strong entity tag, e.g. `"7"`. */
+/** [AdminUserResponse.version] as a strong entity tag, e.g. `"7"`. */
 val AdminUserResponse.etag get() = etag(version)
 
 fun etag(version: Int) = "\"$version\""

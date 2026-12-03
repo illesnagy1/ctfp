@@ -19,7 +19,6 @@ class RateLimitTest {
     /** The real app, with small limits instead of the test task's huge ones. */
     private fun limited(
         auth: Int,
-        submissions: Int,
         block: suspend ApplicationTestBuilder.() -> Unit,
     ) = testApplication {
         environment {
@@ -28,7 +27,7 @@ class RateLimitTest {
                     MapApplicationConfig(
                         "rateLimit.global" to "1000",
                         "rateLimit.auth" to "$auth",
-                        "rateLimit.submissions" to "$submissions",
+                        "rateLimit.submissions" to "1",
                     ),
                 )
         }
@@ -46,7 +45,7 @@ class RateLimitTest {
 
     @Test
     fun `logins are limited per address, with standard headers and a problem`() =
-        limited(auth = 2, submissions = 1) {
+        limited(auth = 2) {
             val first = login("203.0.113.1")
             assertEquals(HttpStatusCode.Unauthorized, first.status)
             assertEquals(
@@ -76,7 +75,7 @@ class RateLimitTest {
 
     @Test
     fun `flag submissions are limited per player`() =
-        limited(auth = 100, submissions = 1) {
+        limited(auth = 100) {
             val admin = registerAdmin("limit-admin")
             val first = register("limit-first")
             val second = register("limit-second")

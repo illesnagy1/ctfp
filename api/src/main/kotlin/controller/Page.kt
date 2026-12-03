@@ -16,13 +16,11 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
-import io.ktor.server.routing.openapi.hide
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 
 fun Route.page(service: PageService) {
-    // Admins only for now: nothing here hides hidden or protected pages from players.
     adminOnly {
         route("/pages") {
             get {

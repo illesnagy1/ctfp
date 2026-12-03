@@ -26,7 +26,6 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
-import io.ktor.server.routing.openapi.hide
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
@@ -53,7 +52,7 @@ fun Route.adminUser(service: AdminUserService) {
             // Merge patches keyed by user id, e.g. {"3": {"isBanned": true}}; all or nothing, like the PUT.
             patch {
                 val patches =
-                    call.receive<JsonObject>().entries.associate { (key, patch) ->
+                    call.receive<JsonObject>().entries.associate { [key, patch] ->
                         val id = key.toIntOrNull() ?: throw ApiException(BadRequest, "Invalid user id $key")
                         id to (patch as? JsonObject ?: throw ApiException(BadRequest, "The patch for user $id must be an object"))
                     }

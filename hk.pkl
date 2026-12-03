@@ -31,6 +31,12 @@ local linters = new Mapping<String, Step | Group> {
     glob = List("**/*.kt", "**/*.kts", "config/detekt*")
     check = "./gradlew detekt --console=plain -q"
   }
+  ["qodana"] = new Step {
+    dir = "api"
+    glob = List("**/*.kt", "**/*.kts")
+    check =
+      "qodana scan --linter qodana-jvm-community --within-docker false --print-problems --fail-threshold 0"
+  }
   // Settings and rules in api/vacuum.conf.yaml.
   ["vacuum"] = (Builtins.vacuum) {
     dir = "api"

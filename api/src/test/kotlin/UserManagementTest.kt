@@ -147,7 +147,7 @@ class UserManagementTest {
             val token = registerAdmin("bulk-user-admin")
             register("bulk-user-a")
             register("bulk-user-b")
-            val (a, b) = listOf(userId("bulk-user-a"), userId("bulk-user-b"))
+            val [a, b] = listOf(userId("bulk-user-a"), userId("bulk-user-b"))
 
             val both = """{"$a":${admin("bulk-user-a2")},"$b":${admin("bulk-user-b2", role = "ADMIN")}}"""
             assertEquals(HttpStatusCode.NoContent, call(HttpMethod.Put, "/v1/admin/users", token, both).status)

@@ -54,7 +54,11 @@ class ScoringEdgeCasesTest {
             val hidden = register("decay-hidden")
             val banned = register("decay-banned")
 
-            for (token in players + hidden + banned) {
+            for (token in buildList {
+                addAll(players)
+                add(hidden)
+                add(banned)
+            }) {
                 assertEquals(SubmissionResult(correct = true), Json.decodeFromString(submit(log, token, "decay-log").bodyAsText()))
                 submit(parabolic, token, "decay-par")
             }

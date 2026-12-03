@@ -16,13 +16,11 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
-import io.ktor.server.routing.openapi.hide
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 
 fun Route.team(service: TeamService) {
-    // Admins only for now: nothing here hides hidden or banned teams, and players can't manage their own yet.
     adminOnly {
         route("/teams") {
             get {

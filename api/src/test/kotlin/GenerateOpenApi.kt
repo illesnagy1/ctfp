@@ -30,7 +30,7 @@ private const val API_DESCRIPTION =
  * `./gradlew generateOpenApi`, which passes the Gradle project's version.
  */
 fun main(args: Array<String>) {
-    val (path, version) = args
+    val [path, version] = args
     val output = File(path)
 
     testApplication {
@@ -72,8 +72,8 @@ private fun checkOperationIds(content: String) {
             .getValue("paths")
             .jsonObject
     val routesById = mutableMapOf<String, MutableList<String>>()
-    for ((path, item) in paths) {
-        for ((method, operation) in item.jsonObject) {
+    for ([path, item] in paths) {
+        for ([method, operation] in item.jsonObject) {
             if (operation !is JsonObject) continue
             val route = "${method.uppercase()} $path"
             val id = checkNotNull(operation["operationId"]) { "$route has no operationId; add .operation(...) or .hide()" }

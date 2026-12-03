@@ -24,7 +24,7 @@ data class CtftimeStanding(
 
 fun List<ScoreboardEntry>.toCtftimeFeed() =
     CtftimeFeed(
-        mapIndexed { i, entry ->
-            CtftimeStanding(pos = i + 1, team = entry.username, score = entry.points, lastAccept = entry.lastSolveAt?.epochSeconds)
+        mapIndexed { i, (val username, val points, val lastSolveAt) ->
+            CtftimeStanding(pos = i + 1, team = username, score = points, lastAccept = lastSolveAt?.epochSeconds)
         },
     )

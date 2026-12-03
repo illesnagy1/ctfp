@@ -66,7 +66,7 @@ class PasswordResetService(
                 user.email to user.username
             } ?: return null
 
-        val (address, username) = recipient
+        val [address, username] = recipient
         val link = "${publicUrl.trimEnd('/')}/reset-password?token=$token"
         return scope.launch {
             runCatching { mail.send(address, SUBJECT, body(username, link)) }.onFailure {
@@ -124,6 +124,6 @@ class PasswordResetService(
         const val SUBJECT = "Reset your password"
         val COOLDOWN = 1.minutes
         val random = SecureRandom()
-        val log = LoggerFactory.getLogger(PasswordResetService::class.java)
+        val log = LoggerFactory.getLogger(PasswordResetService::class.java)!!
     }
 }

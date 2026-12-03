@@ -67,10 +67,10 @@ class SettingsService(
 
     /** What [Settings]' `@JsonSchema` limits can't say; RequestValidation checks those. */
     private fun validate(settings: Settings) {
-        if (settings.ctfName.isBlank()) {
+        (val ctfName, val startsAt, val endsAt) = settings
+        if (ctfName.isBlank()) {
             throw ApiException(HttpStatusCode.BadRequest, "ctfName must not be blank")
         }
-        val (startsAt, endsAt) = settings.startsAt to settings.endsAt
         if (startsAt != null && endsAt != null && endsAt <= startsAt) {
             throw ApiException(HttpStatusCode.BadRequest, "endsAt must be after startsAt")
         }

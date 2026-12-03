@@ -15,12 +15,10 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.openapi.describe
-import io.ktor.utils.io.ExperimentalKtorApi
 import kotlinx.serialization.json.Json
 
 private val feedJson = Json { explicitNulls = false }
 
-@OptIn(ExperimentalKtorApi::class)
 fun Route.scoreboard(service: ScoreboardService) {
     // Public, like the challenge list; frozen at the settings' freezeAt, except for admins.
     optionallyAuthenticated {

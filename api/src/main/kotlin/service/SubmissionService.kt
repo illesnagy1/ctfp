@@ -147,8 +147,8 @@ class SubmissionService(
 
     private fun FlagDAO.matches(submitted: String): Boolean {
         if (!isRegex) {
+            val [guess, flag] = if (isCaseSensitive) submitted to pattern else submitted.lowercase() to pattern.lowercase()
             // Constant time, so response times don't tell how much of a guess was right.
-            val (guess, flag) = if (isCaseSensitive) submitted to pattern else submitted.lowercase() to pattern.lowercase()
             return MessageDigest.isEqual(guess.toByteArray(), flag.toByteArray())
         }
         val options = if (isCaseSensitive) emptySet() else setOf(RegexOption.IGNORE_CASE)

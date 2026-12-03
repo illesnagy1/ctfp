@@ -113,7 +113,7 @@ class ChallengeEdgeCasesTest {
                     "too long" to """{"pattern":"${"a".repeat(10_000)}"}""",
                     "broken regex" to """{"pattern":"edge{(","isRegex":true}""",
                 )
-            for ((case, body) in invalid) {
+            for ([case, body] in invalid) {
                 assertEquals(HttpStatusCode.BadRequest, call(HttpMethod.Post, "/v1/challenges/$challenge/flags", admin, body).status, case)
             }
             // Only regex flags are compiled; a literal one may hold anything.
@@ -139,7 +139,7 @@ class ChallengeEdgeCasesTest {
                     "negative minimum" to ""","baseValue":10,"decayFun":"parabolic","decayValue":1,"minValue":-1""",
                     "minimum over value" to ""","baseValue":10,"decayFun":"parabolic","decayValue":1,"minValue":11""",
                 )
-            for ((case, scoring) in invalid) {
+            for ([case, scoring] in invalid) {
                 val body =
                     """{"title":"edge-scoring","description":null,"publishAt":"2026-01-01T00:00:00Z",""" +
                         """"maxAttempts":0,"categories":[],"timeLimit":0$scoring}"""

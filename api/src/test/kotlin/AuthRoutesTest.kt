@@ -65,9 +65,9 @@ class AuthRoutesTest {
             for (login in listOf("login-user", "LOGIN-user@Example.com", "  login-user  ")) {
                 val response = login(login)
                 assertEquals(HttpStatusCode.OK, response.status, login)
-                val auth = Json.decodeFromString<AuthResponse>(response.bodyAsText())
-                assertEquals("login-user", auth.user.username)
-                assertEquals(HttpStatusCode.OK, me(auth.token).status)
+                (val token, val user) = Json.decodeFromString<AuthResponse>(response.bodyAsText())
+                assertEquals("login-user", user.username)
+                assertEquals(HttpStatusCode.OK, me(token).status)
             }
         }
 

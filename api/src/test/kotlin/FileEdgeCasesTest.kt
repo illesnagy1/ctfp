@@ -72,7 +72,7 @@ class FileEdgeCasesTest {
                     "filename=\"dir/\"" to "file",
                     "filename=\"árvíztűrő.txt\"" to "árvíztűrő.txt",
                 )
-            for ((disposition, expected) in names) {
+            for ([disposition, expected] in names) {
                 val response = upload(id, admin, disposition)
                 assertEquals(HttpStatusCode.Created, response.status, disposition)
                 val file = Json.decodeFromString<FileResponse>(response.bodyAsText())
