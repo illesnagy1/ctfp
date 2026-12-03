@@ -80,6 +80,7 @@ dependencies {
     implementation(libs.postgresql)
     implementation(libs.bouncycastle.bcprov)
     implementation(libs.kotlinx.serialization.hocon)
+    implementation(libs.zip4j)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

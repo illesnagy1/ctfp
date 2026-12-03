@@ -3,6 +3,7 @@ package com.ctfp.storage
 import io.ktor.http.ContentType
 import io.ktor.http.content.OutgoingContent
 import io.ktor.utils.io.ByteReadChannel
+import java.io.InputStream
 
 /** A stored upload: its storage key, size and SHA-256 (hex). */
 data class StoredFile(
@@ -30,6 +31,15 @@ interface FileStorage {
         key: String,
         contentType: ContentType,
     ): OutgoingContent
+
+    /** The stored bytes of [key], for exports; the caller closes it. */
+    fun open(key: String): InputStream
+
+    /** Stores [content] under exactly [key], replacing what is there; for restoring an export. */
+    suspend fun put(
+        key: String,
+        content: InputStream,
+    )
 
     /** Removes [key]; missing keys are ignored. */
     suspend fun delete(key: String)

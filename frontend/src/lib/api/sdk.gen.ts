@@ -71,6 +71,9 @@ import type {
   DownloadFileData,
   DownloadFileErrors,
   DownloadFileResponses,
+  ExportDataData,
+  ExportDataErrors,
+  ExportDataResponses,
   ExportMeData,
   ExportMeErrors,
   ExportMeResponses,
@@ -119,6 +122,9 @@ import type {
   GetUserData,
   GetUserErrors,
   GetUserResponses,
+  ImportDataData,
+  ImportDataErrors,
+  ImportDataResponses,
   ListAdminUsersData,
   ListAdminUsersErrors,
   ListAdminUsersResponses,
@@ -794,6 +800,34 @@ export const resetDatabase = <ThrowOnError extends boolean = false>(
   options.client.post<ResetDatabaseResponses, ResetDatabaseErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/admin/reset',
+    ...options,
+  });
+
+/**
+ * Responds with the ZIP; the password goes in the body, never in a URL.
+ */
+export const exportData = <ThrowOnError extends boolean = false>(
+  options: Options<ExportDataData, ThrowOnError>,
+): RequestResult<ExportDataResponses, ExportDataErrors, ThrowOnError> =>
+  options.client.post<ExportDataResponses, ExportDataErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/export',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * multipart/form-data with one `file` part (an export) and an optional `password` field. Replaces all data.
+ */
+export const importData = <ThrowOnError extends boolean = false>(
+  options: Options<ImportDataData, ThrowOnError>,
+): RequestResult<ImportDataResponses, ImportDataErrors, ThrowOnError> =>
+  options.client.post<ImportDataResponses, ImportDataErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/import',
     ...options,
   });
 

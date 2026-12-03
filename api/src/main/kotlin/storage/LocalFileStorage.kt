@@ -9,6 +9,7 @@ import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -62,6 +63,18 @@ class LocalFileStorage(
         key: String,
         contentType: ContentType,
     ): OutgoingContent = LocalPathContent(path(key), contentType)
+
+    override fun open(key: String): InputStream = Files.newInputStream(path(key))
+
+    override suspend fun put(
+        key: String,
+        content: InputStream,
+    ) {
+        withContext(Dispatchers.IO) {
+            Files.createDirectories(dir)
+            Files.copy(content, path(key), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
 
     override suspend fun delete(key: String) {
         withContext(Dispatchers.IO) { Files.deleteIfExists(path(key)) }

@@ -288,6 +288,13 @@ export const zSettings = z.object({
 });
 
 /**
+ * ExportRequest
+ */
+export const zExportRequest = z.object({
+  password: z.string().nullish(),
+});
+
+/**
  * SubmitFlagRequest
  */
 export const zSubmitFlagRequest = z.object({

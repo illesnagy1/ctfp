@@ -372,6 +372,16 @@ export type Settings = {
 };
 
 /**
+ * ExportRequest
+ */
+export type ExportRequest = {
+  /**
+   * Encrypts the archive with AES-256 and this password; empty or missing: not encrypted.
+   */
+  password?: string | null;
+};
+
+/**
  * SubmitFlagRequest
  */
 export type SubmitFlagRequest = {
@@ -2586,6 +2596,93 @@ export type ResetDatabaseResponses = {
 };
 
 export type ResetDatabaseResponse = ResetDatabaseResponses[keyof ResetDatabaseResponses];
+
+export type ExportDataData = {
+  body?: ExportRequest;
+  path?: never;
+  query?: never;
+  url: '/v1/admin/export';
+};
+
+export type ExportDataErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetails;
+  /**
+   * Unauthorized
+   */
+  401: ProblemDetails;
+  /**
+   * Forbidden
+   */
+  403: ProblemDetails;
+  /**
+   * Too Many Requests
+   */
+  429: ProblemDetails;
+  /**
+   * Internal Server Error
+   */
+  500: ProblemDetails;
+};
+
+export type ExportDataError = ExportDataErrors[keyof ExportDataErrors];
+
+export type ExportDataResponses = {
+  /**
+   * Failed to resolve schema for LocalPathContent. SerializationException: Serializer for class 'LocalPathContent' is not found.
+   * Please ensure that class is marked as '@Serializable' and that the serialization compiler plugin is applied.
+   *
+   */
+  200: {
+    [key: string]: unknown;
+  };
+};
+
+export type ExportDataResponse = ExportDataResponses[keyof ExportDataResponses];
+
+export type ImportDataData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/v1/admin/import';
+};
+
+export type ImportDataErrors = {
+  /**
+   * Bad Request
+   */
+  400: ProblemDetails;
+  /**
+   * Unauthorized
+   */
+  401: ProblemDetails;
+  /**
+   * Forbidden
+   */
+  403: ProblemDetails;
+  /**
+   * Conflict
+   */
+  409: ProblemDetails;
+  /**
+   * Too Many Requests
+   */
+  429: ProblemDetails;
+  /**
+   * Internal Server Error
+   */
+  500: ProblemDetails;
+};
+
+export type ImportDataError = ImportDataErrors[keyof ImportDataErrors];
+
+export type ImportDataResponses = {
+  204: void;
+};
+
+export type ImportDataResponse = ImportDataResponses[keyof ImportDataResponses];
 
 export type SubmitFlagData = {
   body?: SubmitFlagRequest;

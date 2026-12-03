@@ -6,6 +6,7 @@ import com.ctfp.config.settingsFileConfig
 import com.ctfp.config.uploadsConfig
 import com.ctfp.controller.adminUser
 import com.ctfp.controller.auth
+import com.ctfp.controller.backup
 import com.ctfp.controller.challenge
 import com.ctfp.controller.emailTemplate
 import com.ctfp.controller.file
@@ -21,6 +22,7 @@ import com.ctfp.controller.team
 import com.ctfp.controller.user
 import com.ctfp.service.AdminUserService
 import com.ctfp.service.AuthService
+import com.ctfp.service.BackupService
 import com.ctfp.service.ChallengeService
 import com.ctfp.service.EmailTemplateService
 import com.ctfp.service.FileService
@@ -67,6 +69,7 @@ fun Application.configureRouting() {
             page(PageService())
             registrationCode(RegistrationCodeService())
             settings(settingsService, storage)
+            backup(BackupService(storage))
             submission(submissionService)
             scoreboard(ScoreboardService(settingsService::getSettings))
             team(TeamService())

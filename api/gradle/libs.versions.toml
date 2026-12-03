@@ -14,6 +14,7 @@ micrometer = "1.18.0"
 opentelemetryInstrumentation = "2.33.1-alpha"
 cyclonedx = "3.6.1"
 testcontainers = "2.0.5"
+zip4j = "2.11.5"
 
 [libraries]
 exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }
@@ -28,6 +29,7 @@ flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql
 h2database-h2 = { module = "com.h2database:h2", version.ref = "h2" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+zip4j = { module = "net.lingala.zip4j:zip4j", version.ref = "zip4j" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
 bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 kotlinx-serialization-hocon = { module = "org.jetbrains.kotlinx:kotlinx-serialization-hocon", version.ref = "kotlinxSerialization" }
