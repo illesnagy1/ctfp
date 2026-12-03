@@ -32,19 +32,23 @@ local linters = new Mapping<String, Step | Group> {
     check = "./gradlew detekt --console=plain -q"
   }
   // Settings and rules in api/vacuum.conf.yaml.
-  ["vacuum"] = new Step {
+  ["vacuum"] = (Builtins.vacuum) {
     dir = "api"
-    glob = List("openapi.json", "vacuum*.yaml")
-    check = "vacuum lint --no-banner --details --no-style openapi.json"
+    fix = null
   }
 
   // frontend
   ["frontend"] = new Group {
     dir = "frontend"
     steps {
-      ["oxfmt"] = Builtins.oxfmt
-      ["oxlint"] = Builtins.ox_lint
-      ["eslint"] = (Builtins.eslint) { glob = List("**/*.js", "**/*.ts", "**/*.svelte") }
+      ["lint"] = new Step {
+        glob = List("**/*.js", "**/*.ts", "**/*.svelte", "**/*.json", "**/*.css")
+        check = "bun run lint"
+      }
+      ["svelte_check"] = new Step {
+        glob = List("**/*.ts", "**/*.svelte")
+        check = "bun run check"
+      }
     }
   }
 }
