@@ -14,7 +14,7 @@ kingfisher = "v2.20.0"
 trivy = "0.77.0"
 rumdl = "v0.3.10"
 vacuum = "0.43.0"
-"github:JetBrains/qodana-cli" = "2026.3.2"
+"github:JetBrains/qodana-cli" = "v2026.3.2"
 
 [settings]
 lockfile = true
