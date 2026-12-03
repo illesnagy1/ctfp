@@ -2553,6 +2553,40 @@ export type UpdateSettingsResponses = {
 
 export type UpdateSettingsResponse = UpdateSettingsResponses[keyof UpdateSettingsResponses];
 
+export type ResetDatabaseData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/v1/admin/reset';
+};
+
+export type ResetDatabaseErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ProblemDetails;
+  /**
+   * Forbidden
+   */
+  403: ProblemDetails;
+  /**
+   * Too Many Requests
+   */
+  429: ProblemDetails;
+  /**
+   * Internal Server Error
+   */
+  500: ProblemDetails;
+};
+
+export type ResetDatabaseError = ResetDatabaseErrors[keyof ResetDatabaseErrors];
+
+export type ResetDatabaseResponses = {
+  204: void;
+};
+
+export type ResetDatabaseResponse = ResetDatabaseResponses[keyof ResetDatabaseResponses];
+
 export type SubmitFlagData = {
   body?: SubmitFlagRequest;
   path: {

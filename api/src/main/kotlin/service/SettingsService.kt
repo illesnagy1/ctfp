@@ -1,6 +1,10 @@
 package com.ctfp.service
 
+import com.ctfp.domain.db.withTransaction
+import com.ctfp.domain.model.FileTable
 import com.ctfp.dto.Settings
+import com.ctfp.plugins.allTables
+import com.ctfp.storage.FileStorage
 import com.typesafe.config.ConfigFactory
 import com.typesafe.config.ConfigRenderOptions
 import io.ktor.http.HttpStatusCode
@@ -12,6 +16,9 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.hocon.Hocon
 import kotlinx.serialization.hocon.decodeFromConfig
 import kotlinx.serialization.hocon.encodeToConfig
+import org.jetbrains.exposed.v1.jdbc.SchemaUtils
+import org.jetbrains.exposed.v1.jdbc.deleteAll
+import org.jetbrains.exposed.v1.jdbc.select
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -44,6 +51,22 @@ class SettingsService(
             current = settings
             settings
         }
+
+    /**
+     * Empties every table, users included, and deletes the uploaded files from [storage]. The schema and the settings
+     * stay. The caller's own account goes too, so nobody is logged in afterwards.
+     */
+    suspend fun resetAll(storage: FileStorage) {
+        val keys =
+            withTransaction {
+                val keys = FileTable.select(FileTable.storageKey).map { it[FileTable.storageKey] }
+                // sortTablesByReferences lists referenced tables first, so reversed, no foreign key blocks a delete.
+                SchemaUtils.sortTablesByReferences(allTables.asList()).asReversed().forEach { it.deleteAll() }
+                keys
+            }
+        // After the commit: a failed delete must not leave rows pointing at files that are already gone.
+        keys.forEach { storage.delete(it) }
+    }
 
     private fun load(): Settings =
         if (file.exists()) {

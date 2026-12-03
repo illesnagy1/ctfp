@@ -179,6 +179,9 @@ import type {
   RegisterData,
   RegisterErrors,
   RegisterResponses,
+  ResetDatabaseData,
+  ResetDatabaseErrors,
+  ResetDatabaseResponses,
   ResetPasswordData,
   ResetPasswordErrors,
   ResetPasswordResponses,
@@ -783,6 +786,15 @@ export const updateSettings = <ThrowOnError extends boolean = false>(
       'Content-Type': 'application/json',
       ...options.headers,
     },
+  });
+
+export const resetDatabase = <ThrowOnError extends boolean = false>(
+  options: Options<ResetDatabaseData, ThrowOnError>,
+): RequestResult<ResetDatabaseResponses, ResetDatabaseErrors, ThrowOnError> =>
+  options.client.post<ResetDatabaseResponses, ResetDatabaseErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/reset',
+    ...options,
   });
 
 /**

@@ -66,7 +66,7 @@ fun Application.configureRouting() {
             notification(NotificationService())
             page(PageService())
             registrationCode(RegistrationCodeService())
-            settings(settingsService)
+            settings(settingsService, storage)
             submission(submissionService)
             scoreboard(ScoreboardService(settingsService::getSettings))
             team(TeamService())
