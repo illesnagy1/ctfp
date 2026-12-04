@@ -1393,6 +1393,10 @@ export type UpdateEmailTemplateErrors = {
    */
   403: ProblemDetails;
   /**
+   * Not Found
+   */
+  404: ProblemDetails;
+  /**
    * Conflict
    */
   409: ProblemDetails;
@@ -1872,6 +1876,10 @@ export type UpdateHintErrors = {
    */
   403: ProblemDetails;
   /**
+   * Not Found
+   */
+  404: ProblemDetails;
+  /**
    * Too Many Requests
    */
   429: ProblemDetails;
@@ -2069,6 +2077,10 @@ export type UpdateNotificationErrors = {
    * Forbidden
    */
   403: ProblemDetails;
+  /**
+   * Not Found
+   */
+  404: ProblemDetails;
   /**
    * Too Many Requests
    */
@@ -2271,6 +2283,10 @@ export type UpdatePageErrors = {
    * Forbidden
    */
   403: ProblemDetails;
+  /**
+   * Not Found
+   */
+  404: ProblemDetails;
   /**
    * Conflict
    */
@@ -2477,6 +2493,10 @@ export type UpdateRegistrationCodeErrors = {
    * Forbidden
    */
   403: ProblemDetails;
+  /**
+   * Not Found
+   */
+  404: ProblemDetails;
   /**
    * Conflict
    */
@@ -3106,6 +3126,10 @@ export type UpdateTeamErrors = {
    * Forbidden
    */
   403: ProblemDetails;
+  /**
+   * Not Found
+   */
+  404: ProblemDetails;
   /**
    * Conflict
    */

@@ -26,31 +26,31 @@ fun Route.hint(service: HintService) {
         route("/hints") {
             get {
                 val challengeId = call.parameters["challengeId"]?.toIntOrNull() ?: throw BadRequestException("Invalid challengeId")
-                call.respond(service.getHintsForChallenge(challengeId))
+                call.respond(service.getAllForChallenge(challengeId))
             }.operation("listHints", BadRequest, Unauthorized, Forbidden)
             post {
                 val hint = call.receive<HintRequest>()
-                service.createHint(hint)
+                service.create(hint)
 
                 call.respond(HttpStatusCode.Created)
             }.operation("createHint", BadRequest, Unauthorized, Forbidden)
             route("/{id}") {
                 get {
                     val id = call.getId()
-                    val hint = service.getHint(id)
+                    val hint = service.get(id)
 
                     call.respond(hint)
                 }.operation("getHint", BadRequest, Unauthorized, Forbidden, NotFound)
                 put {
                     val id = call.getId()
                     val hint = call.receive<HintRequest>()
-                    service.updateHint(id, hint)
+                    service.update(id, hint)
 
                     call.respond(HttpStatusCode.NoContent)
-                }.operation("updateHint", BadRequest, Unauthorized, Forbidden)
+                }.operation("updateHint", BadRequest, Unauthorized, Forbidden, NotFound)
                 delete {
                     val id = call.getId()
-                    service.deleteHint(id)
+                    service.delete(id)
 
                     call.respond(HttpStatusCode.NoContent)
                 }.operation("deleteHint", BadRequest, Unauthorized, Forbidden, NotFound)

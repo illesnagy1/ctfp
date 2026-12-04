@@ -24,31 +24,31 @@ fun Route.team(service: TeamService) {
     adminOnly {
         route("/teams") {
             get {
-                call.respond(service.getAllTeams())
+                call.respond(service.getAll())
             }.operation("listTeams", Unauthorized, Forbidden)
             post {
                 val team = call.receive<TeamRequest>()
-                service.createTeam(team)
+                service.create(team)
 
                 call.respond(HttpStatusCode.Created)
             }.operation("createTeam", BadRequest, Unauthorized, Forbidden, Conflict)
             route("/{id}") {
                 get {
                     val id = call.getId()
-                    val team = service.getTeam(id)
+                    val team = service.get(id)
 
                     call.respond(team)
                 }.operation("getTeam", BadRequest, Unauthorized, Forbidden, NotFound)
                 put {
                     val id = call.getId()
                     val team = call.receive<TeamRequest>()
-                    service.updateTeam(id, team)
+                    service.update(id, team)
 
                     call.respond(HttpStatusCode.NoContent)
-                }.operation("updateTeam", BadRequest, Unauthorized, Forbidden, Conflict)
+                }.operation("updateTeam", BadRequest, Unauthorized, Forbidden, Conflict, NotFound)
                 delete {
                     val id = call.getId()
-                    service.deleteTeam(id)
+                    service.delete(id)
 
                     call.respond(HttpStatusCode.NoContent)
                 }.operation("deleteTeam", BadRequest, Unauthorized, Forbidden, NotFound)

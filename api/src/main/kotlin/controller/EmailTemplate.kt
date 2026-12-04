@@ -25,31 +25,31 @@ fun Route.emailTemplate(service: EmailTemplateService) {
     adminOnly {
         route("/email-templates") {
             get {
-                call.respond(service.getAllEmailTemplates())
+                call.respond(service.getAll())
             }.operation("listEmailTemplates", Unauthorized, Forbidden)
             post {
                 val emailTemplate = call.receive<EmailTemplateRequest>()
-                service.createEmailTemplate(emailTemplate)
+                service.create(emailTemplate)
 
                 call.respond(HttpStatusCode.Created)
             }.operation("createEmailTemplate", BadRequest, Unauthorized, Forbidden, Conflict)
             route("/{id}") {
                 get {
                     val id = call.getId()
-                    val emailTemplate = service.getEmailTemplate(id)
+                    val emailTemplate = service.get(id)
 
                     call.respond(emailTemplate)
                 }.operation("getEmailTemplate", BadRequest, Unauthorized, Forbidden, NotFound)
                 put {
                     val id = call.getId()
                     val emailTemplate = call.receive<EmailTemplateRequest>()
-                    service.updateEmailTemplate(id, emailTemplate)
+                    service.update(id, emailTemplate)
 
                     call.respond(HttpStatusCode.NoContent)
-                }.operation("updateEmailTemplate", BadRequest, Unauthorized, Forbidden, Conflict)
+                }.operation("updateEmailTemplate", BadRequest, Unauthorized, Forbidden, Conflict, NotFound)
                 delete {
                     val id = call.getId()
-                    service.deleteEmailTemplate(id)
+                    service.delete(id)
 
                     call.respond(HttpStatusCode.NoContent)
                 }.operation("deleteEmailTemplate", BadRequest, Unauthorized, Forbidden, NotFound)

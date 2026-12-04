@@ -1,13 +1,13 @@
 package com.ctfp.service
 
 import com.ctfp.domain.db.withTransaction
+import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.dao.id.IdTable
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.dao.DaoEntityID
 import org.jetbrains.exposed.v1.dao.Entity
 import org.jetbrains.exposed.v1.dao.EntityClass
 import org.jetbrains.exposed.v1.dao.exceptions.EntityNotFoundException
-import org.jetbrains.exposed.v1.jdbc.deleteAll
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 
 abstract class DefaultService<ID : Any, DAO : Entity<ID>, RequestDTO : Any, ResponseDTO : Any>(
@@ -23,7 +23,7 @@ abstract class DefaultService<ID : Any, DAO : Entity<ID>, RequestDTO : Any, Resp
 
     open suspend fun getAll(): List<ResponseDTO> =
         withTransaction {
-            dao.all().map { it.toDto() }
+            dao.all().orderBy(table.id to SortOrder.ASC).map { it.toDto() }
         }
 
     open suspend fun create(dto: RequestDTO): ID =
@@ -56,11 +56,6 @@ abstract class DefaultService<ID : Any, DAO : Entity<ID>, RequestDTO : Any, Resp
     open suspend fun deleteMany(ids: List<ID>) =
         withTransaction {
             table.deleteWhere { table.id inList ids }
-        }
-
-    open suspend fun deleteAll() =
-        withTransaction {
-            table.deleteAll()
         }
 }
 

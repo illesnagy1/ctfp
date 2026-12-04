@@ -24,31 +24,31 @@ fun Route.page(service: PageService) {
     adminOnly {
         route("/pages") {
             get {
-                call.respond(service.getAllPages())
+                call.respond(service.getAll())
             }.operation("listPages", Unauthorized, Forbidden)
             post {
                 val page = call.receive<PageRequest>()
-                service.createPage(page)
+                service.create(page)
 
                 call.respond(HttpStatusCode.Created)
             }.operation("createPage", BadRequest, Unauthorized, Forbidden, Conflict)
             route("/{id}") {
                 get {
                     val id = call.getId()
-                    val page = service.getPage(id)
+                    val page = service.get(id)
 
                     call.respond(page)
                 }.operation("getPage", BadRequest, Unauthorized, Forbidden, NotFound)
                 put {
                     val id = call.getId()
                     val page = call.receive<PageRequest>()
-                    service.updatePage(id, page)
+                    service.update(id, page)
 
                     call.respond(HttpStatusCode.NoContent)
-                }.operation("updatePage", BadRequest, Unauthorized, Forbidden, Conflict)
+                }.operation("updatePage", BadRequest, Unauthorized, Forbidden, Conflict, NotFound)
                 delete {
                     val id = call.getId()
-                    service.deletePage(id)
+                    service.delete(id)
 
                     call.respond(HttpStatusCode.NoContent)
                 }.operation("deletePage", BadRequest, Unauthorized, Forbidden, NotFound)

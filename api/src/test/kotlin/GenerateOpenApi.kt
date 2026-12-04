@@ -32,8 +32,13 @@ private const val API_DESCRIPTION =
 @Suppress("JvmTaintAnalysis") // the path comes from our own Gradle task, not from a user
 fun main(args: Array<String>) {
     val [path, version] = args
-    val output = File(path)
+    File(path).writeText(buildOpenApi(version))
+    println("Wrote $path")
+}
 
+/** The api's OpenAPI document as JSON, from the real routing; fails on a route without its own operationId. */
+fun buildOpenApi(version: String): String {
+    var content = ""
     testApplication {
         environment {
             // Only what security and routing read while being set up; nothing here connects to a database.
@@ -59,9 +64,9 @@ fun main(args: Array<String>) {
                 ).read(application, OpenApiDoc(info = OpenApiInfo("CTFP API", version, description = API_DESCRIPTION)))
 
         checkOperationIds(doc.content)
-        output.writeText(doc.content)
-        println("Wrote ${output.path}")
+        content = doc.content
     }
+    return content
 }
 
 /** Every documented route needs its own operationId: the frontend's generated functions are named after them. */

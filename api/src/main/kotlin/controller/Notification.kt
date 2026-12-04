@@ -24,31 +24,31 @@ fun Route.notification(service: NotificationService) {
     adminOnly {
         route("/notifications") {
             get {
-                call.respond(service.getAllNotifications())
+                call.respond(service.getAll())
             }.operation("listNotifications", Unauthorized, Forbidden)
             post {
                 val notification = call.receive<NotificationRequest>()
-                service.createNotification(notification)
+                service.create(notification)
 
                 call.respond(HttpStatusCode.Created)
             }.operation("createNotification", BadRequest, Unauthorized, Forbidden)
             route("/{id}") {
                 get {
                     val id = call.getId()
-                    val notification = service.getNotification(id)
+                    val notification = service.get(id)
 
                     call.respond(notification)
                 }.operation("getNotification", BadRequest, Unauthorized, Forbidden, NotFound)
                 put {
                     val id = call.getId()
                     val notification = call.receive<NotificationRequest>()
-                    service.updateNotification(id, notification)
+                    service.update(id, notification)
 
                     call.respond(HttpStatusCode.NoContent)
-                }.operation("updateNotification", BadRequest, Unauthorized, Forbidden)
+                }.operation("updateNotification", BadRequest, Unauthorized, Forbidden, NotFound)
                 delete {
                     val id = call.getId()
-                    service.deleteNotification(id)
+                    service.delete(id)
 
                     call.respond(HttpStatusCode.NoContent)
                 }.operation("deleteNotification", BadRequest, Unauthorized, Forbidden, NotFound)

@@ -24,31 +24,31 @@ fun Route.registrationCode(repository: RegistrationCodeService) {
     adminOnly {
         route("/registration-codes") {
             get {
-                call.respond(repository.getAllRegistrationCodes())
+                call.respond(repository.getAll())
             }.operation("listRegistrationCodes", Unauthorized, Forbidden)
             post {
                 val code = call.receive<RegistrationCodeRequest>()
-                repository.createRegistrationCode(code)
+                repository.create(code)
 
                 call.respond(HttpStatusCode.Created)
             }.operation("createRegistrationCode", BadRequest, Unauthorized, Forbidden, Conflict)
             route("/{id}") {
                 get {
                     val id = call.getId()
-                    val code = repository.getRegistrationCode(id)
+                    val code = repository.get(id)
 
                     call.respond(code)
                 }.operation("getRegistrationCode", BadRequest, Unauthorized, Forbidden, NotFound)
                 put {
                     val id = call.getId()
                     val code = call.receive<RegistrationCodeRequest>()
-                    repository.updateRegistrationCode(id, code)
+                    repository.update(id, code)
 
                     call.respond(HttpStatusCode.NoContent)
-                }.operation("updateRegistrationCode", BadRequest, Unauthorized, Forbidden, Conflict)
+                }.operation("updateRegistrationCode", BadRequest, Unauthorized, Forbidden, Conflict, NotFound)
                 delete {
                     val id = call.getId()
-                    repository.deleteRegistrationCode(id)
+                    repository.delete(id)
 
                     call.respond(HttpStatusCode.NoContent)
                 }.operation("deleteRegistrationCode", BadRequest, Unauthorized, Forbidden, NotFound)
