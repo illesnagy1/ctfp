@@ -6,6 +6,8 @@ import com.ctfp.domain.model.FileTable
 import com.ctfp.plugins.allTables
 import com.ctfp.storage.FileStorage
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -39,6 +41,7 @@ import org.jetbrains.exposed.v1.core.StringColumnType
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.dao.id.IdTable
+import org.jetbrains.exposed.v1.core.max
 import org.jetbrains.exposed.v1.core.vendors.PostgreSQLDialect
 import org.jetbrains.exposed.v1.core.vendors.currentDialect
 import org.jetbrains.exposed.v1.datetime.KotlinInstantColumnType
@@ -79,7 +82,7 @@ class BackupService(
     suspend fun export(
         target: Path,
         password: String?,
-    ) {
+    ) = withContext(Dispatchers.IO) {
         val secret = password?.takeIf { it.isNotEmpty() }?.toCharArray()
         val params =
             ZipParameters().apply {
@@ -91,14 +94,13 @@ class BackupService(
                 }
             }
         val tables = SchemaUtils.sortTablesByReferences(allTables.asList())
-        withTransaction {
-            val out = Files.newOutputStream(target)
-            (if (secret != null) ZipOutputStream(out, secret) else ZipOutputStream(out)).use { zip ->
-                // One transaction, so the rows are a consistent snapshot.
+        val out = Files.newOutputStream(target).buffered()
+        (if (secret != null) ZipOutputStream(out, secret) else ZipOutputStream(out)).use { zip ->
+            withTransaction {
                 for (table in tables) {
                     zip.entry("data/${table.tableName}.jsonl", params) { sink ->
                         table.selectAll().forEach { row ->
-                            val line = buildJsonObject { for (c in table.columns) put(c.name, row[c as Column<Any?>].toJson()) }
+                            val line = buildJsonObject { for (c in table.columns) put(c.name, row[c].toJson()) }
                             sink.write(json.encodeToString(JsonObject.serializer(), line).toByteArray())
                             sink.write('\n'.code)
                         }
@@ -126,7 +128,7 @@ class BackupService(
             val tables = SchemaUtils.sortTablesByReferences(allTables.asList())
             requireSameSchema(zip, tables)
 
-            val (oldKeys, newKeys) =
+            val [oldKeys, newKeys] =
                 withTransaction {
                     val old = FileTable.select(FileTable.storageKey).map { it[FileTable.storageKey] }
                     clearAllTables()
@@ -207,14 +209,16 @@ class BackupService(
     }
 
     /** The rows came in with their ids, so the counters that hand out new ones must move past them. */
+    @Suppress("UNCHECKED_CAST") // every table here has Int ids, as scalarFromJson assumes
     private fun JdbcTransaction.resyncIds(tables: List<Table>) {
-        for (table in tables) {
-            if (table !is IdTable<*>) continue
+        for (table in tables.filterIsInstance<IdTable<Int>>()) {
+            val max = table.id.max()
+            val next = (table.select(max).single()[max]?.value ?: 0) + 1
             val name = identity(table)
+            // Exposed has no API to move a counter, so this part is dialect SQL.
             if (currentDialect is PostgreSQLDialect) {
-                exec("SELECT setval(pg_get_serial_sequence('$name', 'id'), COALESCE(MAX(id), 0) + 1, false) FROM $name") { }
+                exec("SELECT setval(pg_get_serial_sequence('$name', 'id'), $next, false)") { }
             } else {
-                val next = exec("SELECT COALESCE(MAX(id), 0) + 1 FROM $name") { rs -> if (rs.next()) rs.getLong(1) else 1L } ?: 1L
                 exec("ALTER TABLE $name ALTER COLUMN id RESTART WITH $next")
             }
         }

@@ -25,6 +25,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import io.ktor.utils.io.jvm.javaio.toInputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -38,10 +39,13 @@ fun Route.backup(service: BackupService) {
         // Responds with the ZIP; the password goes in the body, never in a URL.
         post("/admin/export") {
             val password = call.receive<ExportRequest>().password
-            val file = Files.createTempFile("ctfp-export-", ".zip")
+            val file =
+                withContext(Dispatchers.IO) {
+                    Files.createTempFile("ctfp-export-", ".zip")
+                }
             try {
                 service.export(file, password)
-                val name = "ctfp-export-${Clock.System.now().toString().substringBefore('T')}.zip"
+                val name = "ctfp-export-${Clock.System.now()}.zip"
                 call.response.header(
                     HttpHeaders.ContentDisposition,
                     ContentDisposition.Attachment.withParameter(ContentDisposition.Parameters.FileName, name).toString(),
@@ -50,13 +54,18 @@ fun Route.backup(service: BackupService) {
                 call.suppressCompression()
                 call.respond(LocalPathContent(file, ContentType.Application.Zip))
             } finally {
-                Files.deleteIfExists(file)
+                withContext(Dispatchers.IO + NonCancellable) {
+                    Files.deleteIfExists(file)
+                }
             }
         }.operation("exportData", BadRequest, Unauthorized, Forbidden)
 
         // multipart/form-data with one `file` part (an export) and an optional `password` field. Replaces all data.
         post("/admin/import") {
-            val file = Files.createTempFile("ctfp-import-", ".zip")
+            val file =
+                withContext(Dispatchers.IO) {
+                    Files.createTempFile("ctfp-import-", ".zip")
+                }
             try {
                 var password: String? = null
                 var received = false
@@ -80,7 +89,9 @@ fun Route.backup(service: BackupService) {
 
                 call.respond(HttpStatusCode.NoContent)
             } finally {
-                Files.deleteIfExists(file)
+                withContext(Dispatchers.IO + NonCancellable) {
+                    Files.deleteIfExists(file)
+                }
             }
         }.operation("importData", BadRequest, Unauthorized, Forbidden, Conflict)
     }

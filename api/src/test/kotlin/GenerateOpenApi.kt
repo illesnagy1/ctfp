@@ -29,6 +29,7 @@ private const val API_DESCRIPTION =
  * Writes the OpenAPI documentation to the path in [args], with the api version after it. Run with
  * `./gradlew generateOpenApi`, which passes the Gradle project's version.
  */
+@Suppress("JvmTaintAnalysis") // the path comes from our own Gradle task, not from a user
 fun main(args: Array<String>) {
     val [path, version] = args
     val output = File(path)
