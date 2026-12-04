@@ -28,6 +28,7 @@
     { href: resolve('/challenges'), label: m.nav_challenges },
     { href: resolve('/scoreboard'), label: m.nav_scoreboard },
     { href: resolve('/users'), label: m.nav_users },
+    { href: resolve('/rules'), label: m.nav_rules },
   ];
   const isCurrent = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 

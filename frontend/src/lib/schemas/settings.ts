@@ -61,6 +61,7 @@ const humanize = (key: string) =>
 /** Widgets other than the type's default, by field. */
 const components: Record<string, UiSchemaRoot> = {
   ctfDescription: { 'ui:components': { textWidget: 'textareaWidget' } },
+  rules: { 'ui:components': { textWidget: 'textareaWidget' } },
 };
 
 /**

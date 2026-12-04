@@ -10,6 +10,11 @@ export const settingsJsonSchema = {
       description: 'Shown by search engines and link previews.',
       maxLength: 300,
     },
+    rules: {
+      type: ['string', 'null'],
+      description: "The competition's rules in Markdown, shown to everyone on the Rules page; empty: no rules yet.",
+      maxLength: 20000,
+    },
     registrationOpen: { type: 'boolean', description: 'Whether new players can create accounts.' },
     maxTeamSize: { type: 'integer', description: 'The most players a team can have.', maximum: 100, minimum: 1 },
     startsAt: {

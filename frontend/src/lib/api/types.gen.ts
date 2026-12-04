@@ -350,6 +350,10 @@ export type Settings = {
    */
   ctfDescription?: string | null;
   /**
+   * The competition's rules in Markdown, shown to everyone on the Rules page; empty: no rules yet.
+   */
+  rules?: string | null;
+  /**
    * Whether new players can create accounts.
    */
   registrationOpen?: boolean;

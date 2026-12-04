@@ -51,6 +51,32 @@ class SettingsRoutesTest {
         }
 
     @Test
+    fun `the rules keep their markdown and line breaks`() =
+        testApplication {
+            configure()
+            startApplication()
+            val admin = registerAdmin("settings-rules-admin")
+            val previous = call(HttpMethod.Get, "/v1/settings").bodyAsText()
+            try {
+                val rules =
+                    """
+                    # Rules
+
+                    - No "DoS"
+                    - Be nice: `a = b`
+                    """.trimIndent()
+                val settings = Json.encodeToString(Settings(rules = rules))
+                assertEquals(HttpStatusCode.OK, call(HttpMethod.Put, "/v1/admin/settings", admin, settings).status)
+                assertEquals(rules, Json.decodeFromString<Settings>(call(HttpMethod.Get, "/v1/settings").bodyAsText()).rules)
+
+                val tooLong = Json.encodeToString(Settings(rules = "x".repeat(Settings.MAX_RULES_LENGTH + 1)))
+                assertEquals(HttpStatusCode.BadRequest, call(HttpMethod.Put, "/v1/admin/settings", admin, tooLong).status)
+            } finally {
+                call(HttpMethod.Put, "/v1/admin/settings", admin, previous)
+            }
+        }
+
+    @Test
     fun `an admin update is returned and persists`() =
         testApplication {
             configure()

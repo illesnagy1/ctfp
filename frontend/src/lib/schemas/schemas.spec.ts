@@ -216,6 +216,7 @@ describe('settingsSchema', () => {
     expect(Object.keys(ui)).toEqual([
       'ctfName',
       'ctfDescription',
+      'rules',
       'registrationOpen',
       'maxTeamSize',
       'startsAt',

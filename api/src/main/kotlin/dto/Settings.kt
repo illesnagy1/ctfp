@@ -18,6 +18,9 @@ data class Settings(
     @JsonSchema.Description("Shown by search engines and link previews.")
     @JsonSchema.MaxLength(MAX_CTF_DESCRIPTION_LENGTH)
     val ctfDescription: String? = null,
+    @JsonSchema.Description("The competition's rules in Markdown, shown to everyone on the Rules page; empty: no rules yet.")
+    @JsonSchema.MaxLength(MAX_RULES_LENGTH)
+    val rules: String? = null,
     @JsonSchema.Description("Whether new players can create accounts.")
     val registrationOpen: Boolean = true,
     @JsonSchema.Description("The most players a team can have.")
@@ -34,6 +37,7 @@ data class Settings(
     companion object {
         const val MAX_CTF_NAME_LENGTH = 64
         const val MAX_CTF_DESCRIPTION_LENGTH = 300
+        const val MAX_RULES_LENGTH = 20_000
         const val MAX_TEAM_SIZE = 100
     }
 }
