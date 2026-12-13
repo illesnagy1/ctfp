@@ -539,10 +539,9 @@ backend = "npm:dclint"
 specifiers = ["3.1.0"]
 
 [[tools."pipx:compose-lint"]]
-version = "1.11.0"
+version = "1.11.1"
 backend = "pipx:compose-lint"
-specifiers = ["1.11.0"]
-uv = { path = ".mise/locks/pipx-compose-lint/1.11.0", digest = "sha256:b5f227f97b044b9fad5a36cbcf29d4f0361111b480ff752bedeef648a07c864d" }
+specifiers = ["1.11.1"]
 
 [[tools.pkl]]
 version = "0.33.1"
