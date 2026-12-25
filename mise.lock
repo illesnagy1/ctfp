@@ -820,74 +820,74 @@ url_api = "https://api.github.com/repos/aquasecurity/trivy/releases/assets/81699
 provenance = "cosign"
 
 [[tools.vacuum]]
-version = "0.43.0"
+version = "0.44.0"
 backend = "aqua:daveshanley/vacuum"
-specifiers = ["0.43.0"]
+specifiers = ["0.44.0"]
 
 [tools.vacuum."platforms.linux-arm64"]
-checksum = "sha256:28994fff7f72ddb9bc3db693ac02bd02bd10673d2d4bb5a1e11bf1a0a3c62feb"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792048998"
+checksum = "sha256:50e4d408202e82a40729e04bd68120dca07e8edd273e5ef58de84f658422f296"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929027067"
 provenance = "cosign"
 
 [tools.vacuum."platforms.linux-arm64-musl"]
-checksum = "sha256:28994fff7f72ddb9bc3db693ac02bd02bd10673d2d4bb5a1e11bf1a0a3c62feb"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792048998"
+checksum = "sha256:50e4d408202e82a40729e04bd68120dca07e8edd273e5ef58de84f658422f296"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929027067"
 provenance = "cosign"
 
 [tools.vacuum."platforms.linux-x64"]
-checksum = "sha256:dda7f381ad4429b0a788b888e646989554246c0116e93b7cf577b1ed1e8864c5"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792048930"
+checksum = "sha256:b983d7e6f015b5e7fd51d9f4124a4ff223bf2ac62f24095f5833ab461a551abd"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929027210"
 provenance = "cosign"
 
 [tools.vacuum."platforms.linux-x64-baseline"]
-checksum = "sha256:dda7f381ad4429b0a788b888e646989554246c0116e93b7cf577b1ed1e8864c5"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792048930"
+checksum = "sha256:b983d7e6f015b5e7fd51d9f4124a4ff223bf2ac62f24095f5833ab461a551abd"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929027210"
 provenance = "cosign"
 
 [tools.vacuum."platforms.linux-x64-musl"]
-checksum = "sha256:dda7f381ad4429b0a788b888e646989554246c0116e93b7cf577b1ed1e8864c5"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792048930"
+checksum = "sha256:b983d7e6f015b5e7fd51d9f4124a4ff223bf2ac62f24095f5833ab461a551abd"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929027210"
 provenance = "cosign"
 
 [tools.vacuum."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:dda7f381ad4429b0a788b888e646989554246c0116e93b7cf577b1ed1e8864c5"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792048930"
+checksum = "sha256:b983d7e6f015b5e7fd51d9f4124a4ff223bf2ac62f24095f5833ab461a551abd"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929027210"
 provenance = "cosign"
 
 [tools.vacuum."platforms.macos-arm64"]
-checksum = "sha256:f98de69865bcf87fa0f04635ed1e086e0a7f15e81a3d5117a2343a3cb592c262"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792048926"
+checksum = "sha256:1a11878844ae78530dbd52d2598ab4e15bfad6b4b19ef94be8095091b112a252"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929026870"
 provenance = "cosign"
 
 [tools.vacuum."platforms.macos-x64"]
-checksum = "sha256:0bba67c8d4a213dbfd57c0355c3fe79eb0bf5eee059b781e9e515adc0c375851"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_darwin_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792049049"
+checksum = "sha256:93a11488b836fc147c4f89bfe1b87612ef477b9f3a58b6213cbede22ab512f2c"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929026875"
 provenance = "cosign"
 
 [tools.vacuum."platforms.macos-x64-baseline"]
-checksum = "sha256:0bba67c8d4a213dbfd57c0355c3fe79eb0bf5eee059b781e9e515adc0c375851"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_darwin_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792049049"
+checksum = "sha256:93a11488b836fc147c4f89bfe1b87612ef477b9f3a58b6213cbede22ab512f2c"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929026875"
 provenance = "cosign"
 
 [tools.vacuum."platforms.windows-x64"]
-checksum = "sha256:75fc30b50ef3e0e2e2b6e888587cd322ea8aba3959e5e3387a1db613e2411b61"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_windows_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792048927"
+checksum = "sha256:3f7942da7761a8a7fa6fe4016b975e1fec7b6d459f559cbefc1d208b40eb3e1c"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_windows_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929027081"
 provenance = "cosign"
 
 [tools.vacuum."platforms.windows-x64-baseline"]
-checksum = "sha256:75fc30b50ef3e0e2e2b6e888587cd322ea8aba3959e5e3387a1db613e2411b61"
-url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_windows_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/792048927"
+checksum = "sha256:3f7942da7761a8a7fa6fe4016b975e1fec7b6d459f559cbefc1d208b40eb3e1c"
+url = "https://github.com/daveshanley/vacuum/releases/download/v0.44.0/vacuum_0.44.0_windows_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/929027081"
 provenance = "cosign"
 
 [[tools.zizmor]]
