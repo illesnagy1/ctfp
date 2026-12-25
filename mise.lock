@@ -134,75 +134,75 @@ url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-windows-x
 url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783865"
 
 [[tools."github:JetBrains/qodana-cli"]]
-version = "2026.3.3"
+version = "2026.3.4"
 backend = "github:JetBrains/qodana-cli"
-specifiers = ["v2026.3.3"]
+specifiers = ["v2026.3.4"]
 
 [tools."github:JetBrains/qodana-cli"."platforms.linux-arm64"]
-checksum = "sha256:e22d5331aa8f7f237ca36261fb39905862d727cd680711ad633f134aa70d4417"
+checksum = "sha256:2b6ad51876d9cdd5b72f3312a990314c2ee020bac16c6de1c67c2f4afa2e55d4"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865679872"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863096"
 
 [tools."github:JetBrains/qodana-cli"."platforms.linux-arm64-musl"]
-checksum = "sha256:e22d5331aa8f7f237ca36261fb39905862d727cd680711ad633f134aa70d4417"
+checksum = "sha256:2b6ad51876d9cdd5b72f3312a990314c2ee020bac16c6de1c67c2f4afa2e55d4"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865679872"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863096"
 
 [tools."github:JetBrains/qodana-cli"."platforms.linux-x64"]
-checksum = "sha256:ff11e085677c62441c70f52d40537f2ec30f3c53786debc3ae71f8f1921bfbaf"
+checksum = "sha256:1e44b08a7dee25a0140bc334a12ca4456b29e01b903982befd88cea315aca5e5"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865680263"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863172"
 
 [tools."github:JetBrains/qodana-cli"."platforms.linux-x64-baseline"]
-checksum = "sha256:ff11e085677c62441c70f52d40537f2ec30f3c53786debc3ae71f8f1921bfbaf"
+checksum = "sha256:1e44b08a7dee25a0140bc334a12ca4456b29e01b903982befd88cea315aca5e5"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865680263"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863172"
 
 [tools."github:JetBrains/qodana-cli"."platforms.linux-x64-musl"]
-checksum = "sha256:ff11e085677c62441c70f52d40537f2ec30f3c53786debc3ae71f8f1921bfbaf"
+checksum = "sha256:1e44b08a7dee25a0140bc334a12ca4456b29e01b903982befd88cea315aca5e5"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865680263"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863172"
 
 [tools."github:JetBrains/qodana-cli"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:ff11e085677c62441c70f52d40537f2ec30f3c53786debc3ae71f8f1921bfbaf"
+checksum = "sha256:1e44b08a7dee25a0140bc334a12ca4456b29e01b903982befd88cea315aca5e5"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865680263"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863172"
 
 [tools."github:JetBrains/qodana-cli"."platforms.macos-arm64"]
-checksum = "sha256:746453a530962a9cd1b41357397c9a5eaa37afe4a48f2fa4359a60faf36c6efb"
+checksum = "sha256:8a17b6cdb9472ae03b811a647efea0c6f77242529ef2bb56b2129c7fb640fe4d"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865680242"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863094"
 
 [tools."github:JetBrains/qodana-cli"."platforms.macos-x64"]
-checksum = "sha256:4b2b95ae4ce6ec4c587f08b2028c169f606df833d59d02140a96a175aae49423"
+checksum = "sha256:3e4377ef50c620e3c65e72ecfa2cc28c3b105abc413c82565d4690d18d8a1117"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_darwin_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865679887"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863162"
 
 [tools."github:JetBrains/qodana-cli"."platforms.macos-x64-baseline"]
-checksum = "sha256:4b2b95ae4ce6ec4c587f08b2028c169f606df833d59d02140a96a175aae49423"
+checksum = "sha256:3e4377ef50c620e3c65e72ecfa2cc28c3b105abc413c82565d4690d18d8a1117"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_darwin_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865679887"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_darwin_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863162"
 
 [tools."github:JetBrains/qodana-cli"."platforms.windows-x64"]
-checksum = "sha256:637bcc2ce97e305d074d74c38e436741ce394af02f2ed177994b278c84e535a1"
+checksum = "sha256:2595834d20f9828ed9aebfa2f0040d1b5a59b40bb2db3f507520bee01f0fd993"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_windows_x86_64.zip"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865679870"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_windows_x86_64.zip"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863073"
 
 [tools."github:JetBrains/qodana-cli"."platforms.windows-x64-baseline"]
-checksum = "sha256:637bcc2ce97e305d074d74c38e436741ce394af02f2ed177994b278c84e535a1"
+checksum = "sha256:2595834d20f9828ed9aebfa2f0040d1b5a59b40bb2db3f507520bee01f0fd993"
 checksum_source = "mise-versions"
-url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.3/qodana_windows_x86_64.zip"
-url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/865679870"
+url = "https://github.com/JetBrains/qodana-cli/releases/download/v2026.3.4/qodana_windows_x86_64.zip"
+url_api = "https://api.github.com/repos/JetBrains/qodana-cli/releases/assets/897863073"
 
 [[tools."github:immanuwell/dockerfile-roast"]]
 version = "1.10.0"
